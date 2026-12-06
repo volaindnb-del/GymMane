@@ -66,7 +66,7 @@ mixin SettingsState on FitCore, ToolsState, LibraryState {
   bool nfcTag = false;
   int deloadEvery = 0;
   DateTime? deloadFrom;
-  static const deloadChoices = [0, 4, 5, 6, 8];
+  static const deloadChoices = [0, 4, 5, 6, 8, 10, 12]; // COACH: + 10 and 12 weeks
 
   int get deloadWeekIndex {
     final from = deloadFrom;

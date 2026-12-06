@@ -43,6 +43,10 @@ import '../services/supplement_reminder.dart';
 import '../services/train_reminder.dart';
 import '../services/voice_coach.dart';
 import '../services/workout_import.dart';
+// COACH: coach feature (lib/coach/), mixed in last as CoachState.
+import '../coach/coach_plan.dart';
+import '../coach/coach_rules.dart';
+import '../coach/coach_texts.dart';
 
 part 'awards_state.dart';
 part 'circuit_state.dart';
@@ -64,9 +68,10 @@ part 'steps_state.dart';
 part 'timeline_state.dart';
 part 'tools_state.dart';
 part 'workout_state.dart';
+part '../coach/coach_state.dart'; // COACH
 
 class FitState extends FitCore
-    with ToolsState, LibraryState, SettingsState, NotesState, PlacesState, GymPassState, MeasuresState, MomentsState, TimelineState, StatsState, StepsState, RecoveryState, HealthState, CircuitState, NutritionState, ReportState, AwardsState, RoutinesState, WorkoutState {
+    with ToolsState, LibraryState, SettingsState, NotesState, PlacesState, GymPassState, MeasuresState, MomentsState, TimelineState, StatsState, StepsState, RecoveryState, HealthState, CircuitState, NutritionState, ReportState, AwardsState, RoutinesState, WorkoutState, CoachState /* COACH */ {
   FitState() {
     setLoad = loadOf;
   }
@@ -207,6 +212,7 @@ class FitState extends FitCore
       loadRecovery((data['recovery'] as Map?)?.cast<String, dynamic>());
       loadHealth((data['health'] as Map?)?.cast<String, dynamic>());
       loadCircuits(data['circuits'] as List?);
+      _loadCoach(data['coach']); // COACH
       _restoreLiveSession(data);
     }
     _stampMemberSince();
@@ -744,6 +750,7 @@ class FitState extends FitCore
         'recovery': recoveryJson(),
         'health': healthJson(),
         if (circuits.isNotEmpty) 'circuits': circuitsJson(),
+        'coach': _coachJson, // COACH
         if (session != null && !session!.complete) ...{
           'live': session!.toJson(),
           'liveStart': _runningSince?.toIso8601String(),
@@ -784,6 +791,7 @@ class FitState extends FitCore
   }
 
   void resetAllData() {
+    _resetCoach(); // COACH
     _saveDebounce?.cancel();
     _sessionTimer?.cancel();
     _restTimer?.cancel();
@@ -1035,6 +1043,7 @@ class FitState extends FitCore
     loadRecovery((map['recovery'] as Map?)?.cast<String, dynamic>());
     loadHealth((map['health'] as Map?)?.cast<String, dynamic>());
     loadCircuits(map['circuits'] as List?);
+    _loadCoach(map['coach']); // COACH
     _seedCalculatorsFromProfile();
     _loading = false;
     _persist();

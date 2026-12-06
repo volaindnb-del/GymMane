@@ -461,7 +461,8 @@ class SettingsScreen extends StatelessWidget {
                     t.deloadSetting,
                     [
                       ('0', t.deloadOff, PhosphorIconsRegular.prohibit),
-                      for (final w in [4, 5, 6, 8]) ('$w', t.deloadEvery(w), PhosphorIconsRegular.calendarBlank),
+                      // COACH: + 10 and 12 weeks
+                      for (final w in [4, 5, 6, 8, 10, 12]) ('$w', t.deloadEvery(w), PhosphorIconsRegular.calendarBlank),
                     ],
                     () => '${fit.deloadEvery}',
                     (v) => fit.setDeloadEvery(int.parse(v)),

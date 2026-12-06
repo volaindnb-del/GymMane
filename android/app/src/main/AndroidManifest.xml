@@ -37,8 +37,9 @@
     <uses-feature android:name="android.hardware.nfc" android:required="false"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
 
+    <!-- COACH: app name "Coach" (launcher label and icon aliases), app id in build.gradle.kts -->
     <application
-        android:label="GymMane"
+        android:label="Coach"
         android:name=".GymManeApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -119,7 +120,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -135,7 +136,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_light"
             android:roundIcon="@mipmap/ic_launcher_light"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -151,7 +152,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sand"
             android:roundIcon="@mipmap/ic_launcher_sand"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -167,7 +168,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_graphite"
             android:roundIcon="@mipmap/ic_launcher_graphite"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -183,7 +184,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sage"
             android:roundIcon="@mipmap/ic_launcher_sage"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -199,7 +200,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_night"
             android:roundIcon="@mipmap/ic_launcher_night"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -215,7 +216,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_material"
             android:roundIcon="@mipmap/ic_launcher_material"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -231,7 +232,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_medal"
             android:roundIcon="@mipmap/ic_launcher_medal"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -247,7 +248,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_glass"
             android:roundIcon="@mipmap/ic_launcher_glass"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -263,7 +264,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_stopwatch"
             android:roundIcon="@mipmap/ic_launcher_stopwatch"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -279,7 +280,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_marble"
             android:roundIcon="@mipmap/ic_launcher_marble"
-            android:label="GymMane"
+            android:label="Coach"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

@@ -30,7 +30,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gymmane.app"
+        // COACH: own app id so Coach installs next to the original GymMane.
+        // The Kotlin namespace stays com.gymmane.app to keep upstream merges simple.
+        applicationId = "at.konfx.coach"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode

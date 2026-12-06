@@ -28,6 +28,8 @@ import '../widgets/ui_kit.dart';
 import 'progress_screen.dart';
 import 'routines_screen.dart';
 import 'start_sheet.dart';
+import '../coach/coach_texts.dart'; // COACH
+import '../coach/coach_ui.dart'; // COACH
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -50,10 +52,12 @@ class HomeScreen extends StatelessWidget {
         children: riseAll([
             _topBar(gc),
             const SizedBox(height: 20),
+            if (fit.coachActive) ...[const CoachSituationCard(), const SizedBox(height: 14)], // COACH
             if (fit.showFocus || fit.todayRoutine?.exerciseIds.isNotEmpty == true) ...[
               ScrollAway(radius: 26, child: _hero(context, gc)),
               const SizedBox(height: 14),
             ],
+            if (fit.coachActive) const CoachTodayPanel(), // COACH: warm-up, preview, weigh-in, kcal/protein
             if (fit.photoDue) ...[
               const SizedBox(height: 14),
               _away(_photoNudge(gc)),
@@ -565,7 +569,9 @@ class HomeScreen extends StatelessWidget {
                             ? t.trainAnyway
                             : done
                                 ? t.trainAgain
-                                : t.startWorkout,
+                                : fit.coachActive && isRoutine // COACH: "Training A starten"
+                                    ? CoachText.start(fit.routineTitle(routine))
+                                    : t.startWorkout,
                         icon: Ic.play,
                         height: 52,
                         bg: done || rest != null ? gc.bgRaised2 : null,

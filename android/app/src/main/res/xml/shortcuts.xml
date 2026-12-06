@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- COACH: targetPackage must match the Coach application id -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="start_workout"
@@ -8,7 +9,7 @@
         android:shortcutLongLabel="@string/shortcut_start_long">
         <intent
             android:action="android.intent.action.MAIN"
-            android:targetPackage="com.gymmane.app"
+            android:targetPackage="at.konfx.coach"
             android:targetClass="com.gymmane.app.MainActivity">
             <extra android:name="gymmane_open" android:value="play" />
         </intent>

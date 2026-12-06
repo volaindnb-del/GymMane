@@ -29,6 +29,7 @@ import '../widgets/timer_panel.dart';
 import '../widgets/ui_kit.dart';
 import '../widgets/weight_stack_sheet.dart';
 import 'exercises_screen.dart' show showCreateExerciseSheet;
+import '../coach/coach_ui.dart'; // COACH
 
 class ExerciseDetailScreen extends StatefulWidget {
   const ExerciseDetailScreen({super.key});
@@ -336,6 +337,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         ),
         const SizedBox(height: 24),
       ],
+      ...coachTipsSection(context, ex), // COACH: German tips and common mistakes
     ];
     final similar = fit.similarExercises(ex, 4);
     final tail = <Widget>[

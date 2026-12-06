@@ -34,6 +34,7 @@ import 'tool_detail_screen.dart';
 import 'session_photos.dart';
 import 'share_sheet.dart';
 import 'sticker_screen.dart';
+import '../coach/coach_ui.dart'; // COACH
 
 final _clocks = ValueNotifier<Set<String>>(const {});
 int? _clocksOf;
@@ -1004,7 +1005,8 @@ class SessionScreen extends StatelessWidget {
           const SizedBox(height: 8),
           LastSetNotes(exerciseId: ex.id, nth: fit.nthInSession(ex)),
         ],
-        if (ex != null && fit.lastSummaryFor(ex.id, fit.nthInSession(ex)) != null) ...[
+        if (ex != null) CoachExerciseHints(ex: ex), // COACH: start weight, last time vs goal, effort rule
+        if (ex != null && !coachOwnsLastRow /* COACH */ && fit.lastSummaryFor(ex.id, fit.nthInSession(ex)) != null) ...[
           const SizedBox(height: 10),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -1792,6 +1794,7 @@ class SessionScreen extends StatelessWidget {
   }
 
   Future<void> _editEffort(BuildContext context, int exIdx, int j, double? rpe) async {
+    if (fit.coachActive) return showCoachEffortSheet(context, exIdx, j, rpe); // COACH
     final rir = fit.usesRir;
     final v = await askRuler(context,
         title: rir ? 'RIR' : 'RPE',
@@ -2306,6 +2309,7 @@ class SessionScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Rise(index: 2, child: _recordsCard(context, gc, fit.summaryRecords)),
             ],
+            ...coachSummaryCards(context, fit.filedSession), // COACH: next time
             AnimatedSize(
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,

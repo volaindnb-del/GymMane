@@ -10,6 +10,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/entrance.dart';
 import '../widgets/ui_kit.dart';
+import '../coach/coach_texts.dart'; // COACH
+import '../coach/coach_ui.dart'; // COACH
 
 const kAppVersion = '2.7.0';
 const _kAuthor = 'InlitX';
@@ -78,6 +80,8 @@ class AboutScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textTertiary, height: 1.6)),
             const SizedBox(height: 20),
+            const CoachLegalCard(), // COACH: GPL 7(b) attribution and CC BY-SA credits
+            const SizedBox(height: 14),
             _credits(gc),
           ];
 
@@ -127,7 +131,7 @@ class AboutScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('GymMane',
+                Text(CoachText.appName, // COACH
                     style: AppTheme.f(33, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.5)),
                 const SizedBox(height: 10),
                 Container(

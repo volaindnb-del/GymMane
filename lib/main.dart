@@ -47,6 +47,7 @@ Future<void> main() async {
   GraphicsMode.load();
   AppIcon.load();
   fit.loadFromStore();
+  fit.ensureCoachPlan(); // COACH: write plan A/B into routines once per plan version
   NfcTags.load();
   fit.syncPhotoReminder();
   fit.syncMeasureReminder();
