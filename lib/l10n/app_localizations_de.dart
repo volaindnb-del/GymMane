@@ -5310,7 +5310,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shakeTag => 'Das ist ein Shake';
 
   @override
-  String get shakeTagHint => 'Erscheint unter Dein Shake';
+  String get shakeTagHint => 'Erscheint unter „Dein Shake“';
 
   @override
   String get shakeNone => 'Markiere deine Shakes und nur diese erscheinen hier.';
@@ -5814,7 +5814,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sessionPhotosAdd => 'Fotos hinzufügen';
 
   @override
-  String get sessionPhotosHint => 'Sie landen auch in Deine Fotos.';
+  String get sessionPhotosHint => 'Sie landen auch unter „Deine Fotos“.';
 
   @override
   String get ladderTitle => 'Progression';

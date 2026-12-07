@@ -13,6 +13,7 @@ import '../models/workout.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/exercise_preview.dart';
 import '../widgets/glass.dart';
 import '../widgets/ruler_picker.dart';
@@ -54,6 +55,26 @@ String _slotTarget(CoachSlot s) => switch (s.mode) {
     };
 
 // --- Today screen -----------------------------------------------------------------
+
+/// "Training beenden" asks first while working sets are still open: in the gym
+/// the link sits next to "Übung entfernen" and a stray tap would end the
+/// workout. With everything done it ends straight away, as in GymMane.
+Future<void> coachFinishSession(BuildContext context) async {
+  final s = fit.session;
+  if (s == null) return;
+  final open = s.exercises.expand((e) => e.sets).where((st) => st.counts && !st.done).length;
+  if (fit.coachActive && open > 0) {
+    final ok = await askConfirm(
+      context,
+      title: CoachText.finishTitle,
+      body: CoachText.finishBody(open),
+      confirmLabel: CoachText.finishConfirm,
+      cancelLabel: t.keepTraining,
+    );
+    if (!ok || fit.session != s) return;
+  }
+  fit.finishSession();
+}
 
 /// The coach sentence of the day, above the "start" card.
 class CoachSituationCard extends StatelessWidget {
@@ -701,18 +722,27 @@ List<Widget> coachSummaryCards(BuildContext context, LoggedSession? session) {
           for (final l in lines)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(children: [
-                Icon(l.up ? PhosphorIconsBold.arrowUp : PhosphorIconsRegular.arrowRight,
-                    size: 14, color: l.up ? gc.ember : gc.textTertiary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(l.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTheme.f(13.5, weight: FontWeight.w700, color: gc.text)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(l.up ? PhosphorIconsBold.arrowUp : PhosphorIconsRegular.arrowRight,
+                      size: 14, color: l.up ? gc.ember : gc.textTertiary),
                 ),
                 const SizedBox(width: 8),
-                Text(l.text, style: AppTheme.f(12.5, weight: FontWeight.w600, color: l.up ? gc.ember : gc.textSecondary)),
+                // Name left, target right; the target moves under the name when both
+                // do not fit ("Rumänisches Kreuzheben" + "mehr Wdh.: 3 × 11 mit 16 kg").
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 2,
+                    children: [
+                      Text(l.name, style: AppTheme.f(13.5, weight: FontWeight.w700, color: gc.text)),
+                      Text(l.text,
+                          style: AppTheme.f(12.5, weight: FontWeight.w600, color: l.up ? gc.ember : gc.textSecondary)),
+                    ],
+                  ),
+                ),
               ]),
             ),
         const SizedBox(height: 8),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart'; // COACH
 
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -18,6 +19,15 @@ class ProfileAvatar extends StatelessWidget {
   Widget _avatar(BuildContext context) {
     final gc = context.gc;
     final bytes = fit.profilePhoto;
+    // COACH: a neutral figure instead of the GymMane author's photo.
+    if (bytes == null && fit.coachActive) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: gc.bgRaised, shape: BoxShape.circle, border: Border.all(color: gc.border)),
+        child: Icon(PhosphorIconsFill.user, size: size * 0.5, color: gc.textTertiary),
+      );
+    }
     return Container(
       width: size,
       height: size,

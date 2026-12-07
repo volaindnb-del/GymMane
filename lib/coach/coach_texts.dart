@@ -95,6 +95,15 @@ abstract final class CoachText {
 
   // Summary
   static const nextTimeTitle = 'NÄCHSTES MAL';
+
+  // Profile without a name of the user's own
+  static const profileNoName = 'Dein Name';
+
+  // Ending a workout with sets still open
+  static const finishTitle = 'Training beenden?';
+  static String finishBody(int open) =>
+      'Noch ${open == 1 ? '1 Satz' : '$open Sätze'} offen. Erledigte Sätze werden gespeichert.';
+  static const finishConfirm = 'Beenden';
   static const nextTimeNone = 'Gleiches Gewicht, Ziel: mehr Wiederholungen als heute.';
 
   // Exercise detail
@@ -206,16 +215,19 @@ abstract final class CoachText {
   static const hiddenList =
       'Level und Medaillen, Gym-Pass, Routen, Recovery, Rechner, Circuit-Timer, Importe aus anderen Apps, '
       'Strava-Export, Widgets, NFC, Sprachcoach, Puls, Schnappschüsse, Supersätze verknüpfen, Cluster- und Rest-Pause-Sätze, Check-in vor dem Training, '
-      'KI-Funktionen, Supplements und Fasten.';
+      'Satz-Anpassung pro Muskel nach dem Training, KI-Funktionen, Supplements und Fasten.';
 
-  // How it works (briefing 4.8)
-  static const howToRules = [
+  // How it works (briefing 4.8); the cardio rule follows the running plan.
+  static List<(String, String)> howToRules({required String cardio, String cardioStart = ''}) => [
     ('Du trainierst immer das Workout, das als Nächstes dran ist.', 'Verpasste Tage sind egal. Die App zeigt dir einfach das nächste.'),
     ('Woche 1: Gewichte finden.', 'Bei jedem Satz noch etwa 3 Wiederholungen übrig lassen.'),
     ('Ab Woche 2: 1–2 Wiederholungen vor dem Versagen aufhören.', 'So wirst du stärker, ohne dich zu verletzen.'),
     ('Alle Sätze am oberen Ende geschafft?', 'Nächstes Mal mehr Gewicht. Die App schlägt es dir vor.'),
     ('Technik geht immer vor Gewicht.', 'Lieber eine Stufe leichter und sauber.'),
-    ('Erst Kraft, dann 35–40 min Cardio.', 'Locker bis zügig, du kannst dabei noch reden. Die ersten 2 Wochen reichen 20–25 min.'),
+    (
+      'Erst Kraft, dann $cardio Cardio.',
+      ['Locker bis zügig, du kannst dabei noch reden.', if (cardioStart.isNotEmpty) cardioStart].join(' '),
+    ),
     ('Fettverlust passiert hauptsächlich über die Ernährung.', 'Kalorienziel und 160 g Protein sind dein größter Hebel.'),
     ('8.000–10.000 Schritte am Tag.', 'Spazieren zählt voll.'),
     ('Gewicht schwankt täglich um 1–2 kg.', 'Nur der Wochenschnitt zählt.'),

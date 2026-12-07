@@ -959,7 +959,7 @@ class _ProfileHeader extends SliverPersistentHeaderDelegate {
         Row(
           children: [
             Flexible(
-              child: Text(p.name,
+              child: Text(fit.displayName, // COACH: was p.name, empty once the placeholder is gone
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.f(24, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.3)),
@@ -970,6 +970,7 @@ class _ProfileHeader extends SliverPersistentHeaderDelegate {
             ],
           ],
         ),
+        if (!fit.coachActive || fit.hasOwnIdentity) ...[ // COACH: no made-up handle under "Dein Name"
         const SizedBox(height: 2),
         Text(
           '@${fit.profileHandle}',
@@ -977,6 +978,7 @@ class _ProfileHeader extends SliverPersistentHeaderDelegate {
           overflow: TextOverflow.ellipsis,
           style: AppTheme.f(14, weight: FontWeight.w500, color: gc.textSecondary),
         ),
+        ], // COACH
       ],
     );
   }

@@ -666,7 +666,7 @@ Future<void> showCoachHowTo(BuildContext context) => _sheet(context, (_) {
       return AppSheet(maxHeight: 0.92, children: [
         const SheetTitle(CoachText.howTo),
         const SizedBox(height: 18),
-        for (final (i, (rule, why)) in CoachText.howToRules.indexed)
+        for (final (i, (rule, why)) in CoachText.howToRules(cardio: fit.coachPlan.cardio, cardioStart: fit.coachPlan.cardioStart).indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

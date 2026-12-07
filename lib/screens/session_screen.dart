@@ -268,7 +268,7 @@ class SessionScreen extends StatelessWidget {
               ),
               Container(width: 1, height: 12, color: gc.border),
             ],
-            Flexible(child: _textAction(gc, titleCase(t.finishSession), fit.finishSession)),
+            Flexible(child: _textAction(gc, titleCase(t.finishSession), () => coachFinishSession(context))), // COACH: asks while sets are open
           ]),
         ),
       ],
@@ -348,7 +348,7 @@ class SessionScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _guard(locked, PrimaryButton(label: t.finishSession, onTap: fit.finishSession, height: 52)),
+        _guard(locked, PrimaryButton(label: t.finishSession, onTap: () => coachFinishSession(context), height: 52)), // COACH
       ],
     );
   }
@@ -2221,7 +2221,11 @@ class SessionScreen extends StatelessWidget {
           locked, PrimaryButton(label: t.nextExercise, onTap: fit.nextExercise, height: 52));
     }
     return _guard(
-        locked, PrimaryButton(label: t.finishSession, onTap: fit.finishSession, height: 52));
+        locked,
+        Builder( // COACH: context for the "sets still open" question
+          builder: (context) =>
+              PrimaryButton(label: t.finishSession, onTap: () => coachFinishSession(context), height: 52),
+        ));
   }
 
   Widget _textAction(GymColors gc, String label, VoidCallback onTap) => Semantics(

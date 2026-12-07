@@ -164,15 +164,21 @@ mixin CoachState
   }
 
   /// One-time defaults: progress photos every 14 days (briefing 4.6); from v2
-  /// GymMane's weekly day goal follows the plan instead of its default of 4.
+  /// GymMane's weekly day goal follows the plan instead of its default of 4;
+  /// from v3 GymMane's placeholder identity ("InlitX" with a blue seal) goes,
+  /// unless the user already set their own name.
   void _coachSetup() {
-    if (!coachMode || coachSetupVersion >= 2) return;
+    if (!coachMode || coachSetupVersion >= 3) return;
     if (coachSetupVersion < 1) {
       photoIntervalDays = 14;
       syncPhotoReminder();
     }
-    profile.weeklyGoal = coachPlan.perWeek;
-    coachSetupVersion = 2;
+    if (coachSetupVersion < 2) profile.weeklyGoal = coachPlan.perWeek;
+    if (profile.name == kDefaultName && profile.handle.isEmpty) {
+      profile.name = '';
+      profile.badge = '';
+    }
+    coachSetupVersion = 3;
     _persist();
   }
 
@@ -791,7 +797,18 @@ mixin CoachState
   /// remembers the user's values. The user can still turn any of them back on
   /// in the settings; that choice sticks.
   void _applyFocus() {
-    if (focusKept != null) return;
+    final kept = focusKept;
+    if (kept != null) {
+      // Added to the list later: switch it off once on installs that already
+      // run focus mode. The per-muscle "Heutiges Volumen" vote rewrites the set
+      // counts of the plan's routines, which the coach plan fixes.
+      if (!kept.containsKey('tune')) {
+        kept['tune'] = muscleTune;
+        muscleTune = false;
+        _persist();
+      }
+      return;
+    }
     focusKept = {
       'gamify': gamification,
       'pass': passOn,
@@ -805,8 +822,10 @@ mixin CoachState
       'checkin': askCheckIn,
       'supp': trackers.contains(Tracker.supplements),
       'fast': trackers.contains(Tracker.fasting),
+      'tune': muscleTune,
     };
     gamification = false;
+    muscleTune = false;
     passOn = false;
     routesOn = false;
     recoveryOn = false;
@@ -837,6 +856,7 @@ mixin CoachState
     hcHeart = was('hr', false);
     showRecommended = was('recs', true);
     askCheckIn = was('checkin', true);
+    muscleTune = was('tune', true);
     if (was('supp', true)) trackers.add(Tracker.supplements);
     if (was('fast', false)) trackers.add(Tracker.fasting);
     focusKept = null;

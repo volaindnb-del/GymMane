@@ -72,6 +72,7 @@ import '../services/host.dart';
 import '../services/file_share.dart';
 import '../services/server/server_link.dart';
 import '../widgets/server_card.dart';
+import '../coach/coach_texts.dart'; // COACH
 import 'about_screen.dart';
 
 const _kRepoUrl = 'https://github.com/InlitX/GymMane';
@@ -2441,7 +2442,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
-                  hintText: kDefaultName,
+                  hintText: fit.coachActive ? CoachText.profileNoName : kDefaultName, // COACH
                   hintStyle: AppTheme.f(15.5, weight: FontWeight.w600, color: gc.textTertiary),
                 ),
               )),

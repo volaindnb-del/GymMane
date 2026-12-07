@@ -99,10 +99,17 @@ class CoachPlan {
     this.name = '',
     this.blurb = '',
     this.perWeek = 3,
+    this.cardio = '30 min',
+    this.cardioStart = '',
   });
   final String id;
   final String name;
   final String blurb;
+
+  /// Cardio after strength, as "So funktioniert's" states it ("35–40 min"),
+  /// and an optional note for the first weeks on the plan.
+  final String cardio;
+  final String cardioStart;
 
   /// Sessions per week the plan is built for.
   final int perWeek;
@@ -148,6 +155,8 @@ const List<String> kCoachMissingFromCatalog = ['Latzug-Maschine'];
 
 const CoachPlan kCoachPlanAB = CoachPlan(
   id: 'ab',
+  cardio: '35–40 min',
+  cardioStart: 'Die ersten 2 Wochen reichen 20–25 min.',
   version: 2,
   name: 'Plan A/B · Ganzkörper',
   blurb: 'Einstieg: Maschinen und Kurzhanteln, 8–12 Wdh., 3× pro Woche.',
@@ -276,6 +285,7 @@ const LoadStep _bar = LoadStep(2.5);
 
 const CoachPlan kCoachPlanCD = CoachPlan(
   id: 'cd',
+  cardio: '30 min',
   version: 2,
   name: 'Plan C/D · Ganzkörper',
   blurb: 'Schwerere Grundübungen (6–10 Wdh.) und neue Varianten, weiter 3× pro Woche.',
@@ -403,6 +413,7 @@ const CoachPlan kCoachPlanCD = CoachPlan(
 
 const CoachPlan kCoachPlanUL = CoachPlan(
   id: 'ul',
+  cardio: '25–30 min',
   version: 2,
   name: 'Oberkörper/Unterkörper',
   blurb: '4 Einheiten in Rotation, je Muskel mehr Sätze. Passt, wenn du regelmäßig 4× trainierst.',

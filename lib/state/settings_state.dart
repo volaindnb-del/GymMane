@@ -355,7 +355,9 @@ mixin SettingsState on FitCore, ToolsState, LibraryState {
   bool get hasOwnIdentity =>
       profile.handle.isNotEmpty || (profile.name.isNotEmpty && profile.name != kDefaultName);
 
-  String get displayName => profile.name.isEmpty ? kDefaultName : profile.name;
+  // COACH: no stranger's name ("InlitX") in coach mode, a prompt instead.
+  String get displayName =>
+      profile.name.isEmpty ? (fit.coachActive ? CoachText.profileNoName : kDefaultName) : profile.name;
 
   String get profileHandle {
     final own = profile.handle;

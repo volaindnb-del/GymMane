@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/app/gymmane_app.dart';
+import 'package:gymmane/coach/coach_plan.dart';
 import 'package:gymmane/coach/coach_texts.dart';
 import 'package:gymmane/coach/coach_ui.dart';
+import 'package:gymmane/l10n/l10n.dart';
+import 'package:gymmane/models/profile.dart';
 import 'package:gymmane/models/workout.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
@@ -164,4 +169,98 @@ void main() {
     final r = fit.coachReportNow;
     expect(r.start, fit.weekStartOf(DateTime.now()));
   });
+
+  testWidgets('ending with sets still open asks first', (tester) async {
+    phone(tester);
+    fit.route = 'home';
+    await tester.pumpWidget(const GymManeApp());
+    fit.startRoutine(fit.routines.firstWhere((r) => r.id == 'coach-a'));
+    await tester.pump(const Duration(milliseconds: 600));
+    final context = tester.element(find.byType(CoachExerciseHints).first);
+
+    unawaited(coachFinishSession(context));
+    for (var k = 0; k < 6; k++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    expect(find.text(CoachText.finishTitle), findsOneWidget);
+    await tester.tap(find.text(t.keepTraining));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(fit.session, isNotNull, reason: 'cancel keeps the workout running');
+
+    unawaited(coachFinishSession(context));
+    for (var k = 0; k < 6; k++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await tester.tap(find.text(CoachText.finishConfirm));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(fit.session?.complete ?? true, isTrue, reason: 'confirm ends it');
+    await end(tester);
+  });
+
+  testWidgets('all sets done: ends without asking', (tester) async {
+    phone(tester);
+    fit.route = 'home';
+    await tester.pumpWidget(const GymManeApp());
+    fit.startRoutine(fit.routines.firstWhere((r) => r.id == 'coach-a'));
+    await tester.pump(const Duration(milliseconds: 600));
+    for (final e in fit.session!.exercises) {
+      for (final st in e.sets) {
+        st.done = true;
+      }
+    }
+    final context = tester.element(find.byType(CoachExerciseHints).first);
+    unawaited(coachFinishSession(context));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(CoachText.finishTitle), findsNothing);
+    expect(fit.session?.complete ?? true, isTrue);
+    await end(tester);
+  });
+
+  test('open-sets message', () {
+    expect(CoachText.finishBody(2), 'Noch 2 Sätze offen. Erledigte Sätze werden gespeichert.');
+    expect(CoachText.finishBody(1), contains('1 Satz offen'));
+  });
+
+  test('no stranger identity in coach mode', () {
+    expect(fit.profile.name, kDefaultName, reason: 'GymMane default before the coach setup');
+    fit.coachStartup();
+    expect(fit.profile.name, '');
+    expect(fit.profile.badge, '');
+    expect(fit.displayName, CoachText.profileNoName);
+    expect(fit.hasOwnIdentity, isFalse);
+  });
+
+  test('an own name survives the coach setup', () {
+    fit.profile.name = 'Max';
+    fit.coachStartup();
+    expect(fit.profile.name, 'Max');
+    expect(fit.displayName, 'Max');
+  });
+
+  test('the cardio rule follows the plan', () {
+    String rule(CoachPlan p) => CoachText.howToRules(cardio: p.cardio, cardioStart: p.cardioStart)[5].$1;
+    expect(rule(kCoachPlanAB), 'Erst Kraft, dann 35–40 min Cardio.');
+    expect(rule(kCoachPlanCD), 'Erst Kraft, dann 30 min Cardio.');
+    expect(rule(kCoachPlanUL), 'Erst Kraft, dann 25–30 min Cardio.');
+    expect(CoachText.howToRules(cardio: kCoachPlanUL.cardio)[5].$2, isNot(contains('2 Wochen')));
+  });
+
+  test('focus mode keeps the plan set counts: no per-muscle tuning', () {
+    fit.focusKept = null;
+    fit.muscleTune = true; // resetAllData leaves settings alone
+    fit.coachStartup();
+    expect(fit.muscleTune, isFalse);
+    fit.setCoachMode(false);
+    expect(fit.muscleTune, isTrue, reason: 'restored when coach mode goes off');
+  });
+
+  test('installs already in focus mode get the tuning switched off too', () {
+    fit.coachStartup();
+    fit.focusKept!.remove('tune');
+    fit.muscleTune = true;
+    fit.coachStartup();
+    expect(fit.muscleTune, isFalse);
+    expect(fit.focusKept!['tune'], isTrue);
+  });
 }
+
