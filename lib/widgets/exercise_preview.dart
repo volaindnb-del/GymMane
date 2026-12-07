@@ -16,6 +16,7 @@ import 'shimmer.dart';
 import 'svg_icon.dart';
 import 'ui_kit.dart';
 import 'local_image.dart';
+import '../coach/coach_ui.dart'; // COACH
 
 Future<void> showExercisePreview(BuildContext context, Exercise ex,
     {bool suggestions = false, ValueGetter<bool>? added, VoidCallback? onAdd}) {
@@ -172,6 +173,7 @@ class _ExercisePreviewState extends State<_ExercisePreview> {
                                 if (i < steps.length - 1) const SizedBox(height: 12),
                               ],
                             ],
+                            ...coachPreviewTips(context, ex), // COACH: German tips, also mid-workout
                           ],
                         ),
                       ),

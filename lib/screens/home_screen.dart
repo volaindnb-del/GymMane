@@ -57,7 +57,9 @@ class HomeScreen extends StatelessWidget {
               ScrollAway(radius: 26, child: _hero(context, gc)),
               const SizedBox(height: 14),
             ],
-            if (fit.coachActive) const CoachTodayPanel(), // COACH: warm-up, preview, weigh-in, kcal/protein
+            // COACH: warm-up, preview, weigh-in, kcal/protein; the gap stands in for the hero's,
+            // which the first home block expects above it.
+            if (fit.coachActive) ...[const CoachTodayPanel(), if (!fit.photoDue) const SizedBox(height: 14)],
             if (fit.photoDue) ...[
               const SizedBox(height: 14),
               _away(_photoNudge(gc)),

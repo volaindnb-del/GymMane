@@ -108,7 +108,7 @@ class CoachTodayPanel extends StatelessWidget {
       _links(context, gc),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final (i, c) in cards.indexed) ...[if (i > 0) const SizedBox(height: 12), c],
+      for (final (i, c) in cards.indexed) ...[if (i > 0) const SizedBox(height: 14), c],
     ]);
   }
 
@@ -124,7 +124,7 @@ class CoachTodayPanel extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: PrimaryButton(label: CoachText.planHintShow, height: 40, onTap: () => showCoachPlans(context))),
+            Expanded(child: PrimaryButton(label: CoachText.planHintShow, height: 46, onTap: () => showCoachPlans(context))),
             const SizedBox(width: 8),
             GhostButton(label: CoachText.planHintLater, icon: PhosphorIconsRegular.clock, onTap: fit.dismissPlanHint),
           ]),
@@ -148,7 +148,7 @@ class CoachTodayPanel extends StatelessWidget {
           Row(children: [
             Expanded(
               child: PrimaryButton(
-                  label: CoachText.kcalAccept, height: 40, onTap: () => fit.answerKcalSuggestion(accept: true)),
+                  label: CoachText.kcalAccept, height: 46, onTap: () => fit.answerKcalSuggestion(accept: true)),
             ),
             const SizedBox(width: 8),
             GhostButton(label: CoachText.kcalDismiss, icon: PhosphorIconsRegular.x, onTap: () => fit.answerKcalSuggestion(accept: false)),
@@ -261,10 +261,19 @@ class CoachTodayPanel extends StatelessWidget {
   Widget _preview(BuildContext context, GymColors gc, CoachWorkout w, bool done) {
     return _Card(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: _label(gc, done ? '${CoachText.nextWorkout}: ${w.name.toUpperCase()}' : w.name.toUpperCase())),
-          Text('${w.slots.length} Übungen · ${CoachText.duration(w.minutes)}', style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textTertiary)),
-        ]),
+        // Title left, size right; the size drops to its own line when both do not fit
+        // ("NÄCHSTES TRAINING: TRAINING B" is long).
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            _label(gc, done ? '${CoachText.nextWorkout}: ${w.name.toUpperCase()}' : w.name.toUpperCase()),
+            Text('${w.slots.length} Übungen · ${CoachText.duration(w.minutes)}',
+                style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textTertiary)),
+          ],
+        ),
         const SizedBox(height: 10),
         if (!done) ...[
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -679,7 +688,10 @@ List<Widget> coachSummaryCards(BuildContext context, LoggedSession? session) {
   final lines = fit.coachNextTime(session);
   return [
     const SizedBox(height: 10),
-    _Card(
+    // Outlined like GymMane's summary cards around it.
+    SoftCard(
+      radius: 16,
+      padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _label(gc, CoachText.nextTimeTitle),
         const SizedBox(height: 10),
@@ -713,8 +725,10 @@ List<Widget> coachSummaryCards(BuildContext context, LoggedSession? session) {
 
 // --- Exercise detail -------------------------------------------------------------------
 
-/// Technique tips and common mistakes, under the instructions.
-List<Widget> coachTipsSection(BuildContext context, Exercise ex) {
+/// Technique tips and common mistakes, under the instructions. [framed]: in a
+/// card (detail screen); unframed in the preview, whose surface is already the
+/// card colour.
+List<Widget> coachTipsSection(BuildContext context, Exercise ex, {bool framed = true}) {
   final tips = kCoachTipsDe[ex.id];
   if (tips == null) return const [];
   final gc = context.gc;
@@ -728,20 +742,23 @@ List<Widget> coachTipsSection(BuildContext context, Exercise ex) {
           ),
         ]),
       );
-  return [
-    _Card(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _label(gc, CoachText.tipsTitle),
-        const SizedBox(height: 6),
-        for (final tip in tips.tips) bullet(tip, PhosphorIconsFill.checkCircle, gc.sage),
-        const SizedBox(height: 12),
-        _label(gc, CoachText.mistakesTitle),
-        const SizedBox(height: 6),
-        for (final m in tips.mistakes) bullet(m, PhosphorIconsFill.warningCircle, gc.warn),
-      ]),
-    ),
-    const SizedBox(height: 24),
-  ];
+  final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _label(gc, CoachText.tipsTitle),
+    const SizedBox(height: 6),
+    for (final tip in tips.tips) bullet(tip, PhosphorIconsFill.checkCircle, gc.sage),
+    const SizedBox(height: 12),
+    _label(gc, CoachText.mistakesTitle),
+    const SizedBox(height: 6),
+    for (final m in tips.mistakes) bullet(m, PhosphorIconsFill.warningCircle, gc.warn),
+  ]);
+  return framed ? [_Card(child: body), const SizedBox(height: 24)] : [body];
+}
+
+/// The same tips in the quick preview, which is what a tap on the exercise
+/// picture opens during a workout.
+List<Widget> coachPreviewTips(BuildContext context, Exercise ex) {
+  final section = coachTipsSection(context, ex, framed: false);
+  return section.isEmpty ? const [] : [const SizedBox(height: 24), ...section];
 }
 
 // --- About -------------------------------------------------------------------------------

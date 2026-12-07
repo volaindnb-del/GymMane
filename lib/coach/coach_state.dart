@@ -163,12 +163,16 @@ mixin CoachState
     _coachChanged();
   }
 
-  /// One-time defaults: progress photos every 14 days (briefing 4.6).
+  /// One-time defaults: progress photos every 14 days (briefing 4.6); from v2
+  /// GymMane's weekly day goal follows the plan instead of its default of 4.
   void _coachSetup() {
-    if (!coachMode || coachSetupVersion >= 1) return;
-    photoIntervalDays = 14;
-    syncPhotoReminder();
-    coachSetupVersion = 1;
+    if (!coachMode || coachSetupVersion >= 2) return;
+    if (coachSetupVersion < 1) {
+      photoIntervalDays = 14;
+      syncPhotoReminder();
+    }
+    profile.weeklyGoal = coachPlan.perWeek;
+    coachSetupVersion = 2;
     _persist();
   }
 
@@ -195,6 +199,7 @@ mixin CoachState
     }
     coachPlanId = next.id;
     coachPlanSince = DateTime.now();
+    profile.weeklyGoal = next.perWeek;
     planHintDismissedOn = null;
     _installCoachPlan(next);
     coachPlanVersion = next.version;
@@ -862,11 +867,13 @@ mixin CoachState
     );
   }
 
-  /// This week's report; on Monday and Tuesday last week's, which is complete.
+  /// This week's report; on Monday and Tuesday last week's, which is complete,
+  /// unless there was no training before this week (a fresh start).
   ({DateTime start, int workouts, int goal, double? weight, List<LiftGain> gains}) get coachReportNow {
     final now = DateTime.now();
     final thisWeek = weekStartOf(now);
-    final early = _dayKey(now).difference(thisWeek).inDays < 2;
+    final early = _dayKey(now).difference(thisWeek).inDays < 2 &&
+        sessions.any((s) => _dayKey(s.day).isBefore(thisWeek));
     return coachWeekReport(early ? shiftDays(thisWeek, -7) : thisWeek);
   }
 }

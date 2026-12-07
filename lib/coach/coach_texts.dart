@@ -3,7 +3,32 @@
 // The coach is built for one German-speaking user, so these strings live here
 // instead of in GymMane's 22 ARB files. That keeps upstream merges clean.
 
+import '../l10n/l10n.dart';
 import 'coach_rules.dart';
+
+/// Nouns in GymMane's all-caps German labels. GymMane's `titleCase` lowercases
+/// everything after the first letter, which turns "DIESE WOCHE" into
+/// "Diese woche"; German nouns keep their capital.
+const Set<String> _germanNouns = {
+  'Woche', 'Fokus', 'Training', 'Übung', 'Gang', 'Satz', 'Mal', 'Körpergewicht', 'Rekorde',
+  'Rekord', 'Orte', 'Notiz', 'Fotos', 'Video', 'Tage', 'Serie', 'Pause', 'Trainingsplan',
+  'Trainingspläne', 'Profil', 'Gewicht', 'Wiederholungen', 'Seite', 'Zeit', 'Änderungen',
+  'Stufe', 'Portion', 'Shake', 'Bericht', 'Trainingsbericht',
+};
+
+/// Fixes the case of a title-cased German label: nouns get their capital back
+/// and single letters (the L/R in "WDH. L") stay upper case.
+String coachGermanCase(String s) {
+  if (!t.localeName.startsWith('de')) return s;
+  final words = s.split(' ');
+  for (var i = 1; i < words.length; i++) {
+    final w = words[i];
+    if (w.isEmpty) continue;
+    final cap = w[0].toUpperCase() + w.substring(1);
+    if (w.length == 1 || _germanNouns.contains(cap)) words[i] = cap;
+  }
+  return words.join(' ');
+}
 
 abstract final class CoachText {
   static const appName = 'Coach';
@@ -132,8 +157,8 @@ abstract final class CoachText {
   static String signedKg(double v) => v.abs() < 0.05 ? '±${kg(0)}' : '${v > 0 ? '+' : '−'}${kg(v.abs())}';
 
   // Weekly report
-  static const weekThis = 'DIESE WOCHE';
-  static const weekLast = 'LETZTE WOCHE';
+  static const weekThis = 'WOCHENBERICHT';
+  static const weekLast = 'WOCHENBERICHT · LETZTE WOCHE';
   static String workouts(int n, int goal) => '$n von $goal Trainings';
   static const noGains = 'Noch keine neuen Gewichte. Sobald du steigerst, steht es hier.';
 

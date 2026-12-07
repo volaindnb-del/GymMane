@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../coach/coach_texts.dart'; // COACH
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'rolling_text.dart';
@@ -731,7 +732,7 @@ class BetaTag extends StatelessWidget {
 
 String sentenceCase(String s) {
   if (s.isEmpty || s != s.toUpperCase() || s == s.toLowerCase()) return s;
-  return s[0] + s.substring(1).toLowerCase();
+  return coachGermanCase(s[0] + s.substring(1).toLowerCase()); // COACH: German nouns stay capitalised
 }
 
 ReorderItemProxyDecorator liftedRow(double radius) => (child, _, animation) => AnimatedBuilder(
@@ -780,7 +781,7 @@ String titleCase(String s) {
   if (s.isEmpty || s != s.toUpperCase()) return s;
   if (s.length <= 4 && !s.contains(' ')) return s;
   if (RegExp(r'[0-9]').hasMatch(s)) return s;
-  return s[0] + s.substring(1).toLowerCase();
+  return coachGermanCase(s[0] + s.substring(1).toLowerCase()); // COACH: German nouns stay capitalised
 }
 
 class ScreenTitle extends StatelessWidget {

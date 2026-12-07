@@ -6,6 +6,7 @@ import 'package:gymmane/coach/coach_ui.dart';
 import 'package:gymmane/models/workout.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
+import 'package:gymmane/widgets/ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -144,5 +145,23 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(CoachText.nextTimeTitle), findsOneWidget);
     await end(tester);
+  });
+
+  test('German labels keep their capitalised nouns', () {
+    expect(titleCase('DIESE WOCHE'), 'Diese Woche');
+    expect(titleCase('HEUTIGES TRAINING'), 'Heutiges Training');
+    expect(titleCase('DEINE TRAININGSPLÄNE'), 'Deine Trainingspläne');
+    expect(sentenceCase('WDH. L'), 'Wdh. L');
+  });
+
+  test('the GymMane weekly day goal follows the plan', () {
+    fit.coachStartup();
+    expect(fit.weeklyTarget, fit.coachPlan.perWeek);
+    expect(fit.weeklyTarget, 3);
+  });
+
+  test('a fresh start reports this week, not an empty last week', () {
+    final r = fit.coachReportNow;
+    expect(r.start, fit.weekStartOf(DateTime.now()));
   });
 }
