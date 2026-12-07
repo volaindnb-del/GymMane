@@ -170,6 +170,13 @@ abstract final class CoachText {
   static const remindWeb = 'Erinnerungen kommen nur in der Handy-App.';
   static const more = 'MEHR';
   static const howTo = 'So funktioniert’s';
+
+  /// "ca. 1:40 h" or "ca. 50 min".
+  static String duration(int minutes) {
+    final m = (minutes / 5).round() * 5;
+    if (m < 60) return 'ca. $m min';
+    return 'ca. ${m ~/ 60}:${(m % 60).toString().padLeft(2, '0')} h';
+  }
   static const hidden = 'Ausgeblendet im Coach-Modus';
   static const hiddenList =
       'Level und Medaillen, Gym-Pass, Routen, Recovery, Rechner, Circuit-Timer, Importe aus anderen Apps, '
@@ -183,6 +190,7 @@ abstract final class CoachText {
     ('Ab Woche 2: 1–2 Wiederholungen vor dem Versagen aufhören.', 'So wirst du stärker, ohne dich zu verletzen.'),
     ('Alle Sätze am oberen Ende geschafft?', 'Nächstes Mal mehr Gewicht. Die App schlägt es dir vor.'),
     ('Technik geht immer vor Gewicht.', 'Lieber eine Stufe leichter und sauber.'),
+    ('Erst Kraft, dann 35–40 min Cardio.', 'Locker bis zügig, du kannst dabei noch reden. Die ersten 2 Wochen reichen 20–25 min.'),
     ('Fettverlust passiert hauptsächlich über die Ernährung.', 'Kalorienziel und 160 g Protein sind dein größter Hebel.'),
     ('8.000–10.000 Schritte am Tag.', 'Spazieren zählt voll.'),
     ('Gewicht schwankt täglich um 1–2 kg.', 'Nur der Wochenschnitt zählt.'),

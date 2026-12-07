@@ -263,7 +263,7 @@ class CoachTodayPanel extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: _label(gc, done ? '${CoachText.nextWorkout}: ${w.name.toUpperCase()}' : w.name.toUpperCase())),
-          Text('${w.slots.length} Übungen', style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textTertiary)),
+          Text('${w.slots.length} Übungen · ${CoachText.duration(w.minutes)}', style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textTertiary)),
         ]),
         const SizedBox(height: 10),
         if (!done) ...[

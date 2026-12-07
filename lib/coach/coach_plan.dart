@@ -74,6 +74,21 @@ class CoachWorkout {
   final String id;
   final String name;
   final List<CoachSlot> slots;
+
+  /// Rough session length in minutes: 5 min warm-up on the bike, per working
+  /// set about 40 s of work plus the rest, 1.5 min per warm-up set and 1 min
+  /// to move between machines.
+  int get minutes {
+    var sec = 5 * 60;
+    for (final s in slots) {
+      sec += switch (s.mode) {
+        SlotMode.weight => s.sets * (40 + s.rest) + (s.warmup ? 90 : 0) + 60,
+        SlotMode.time => s.sets * (s.seconds + s.rest) + 60,
+        SlotMode.cardio => s.seconds + 120,
+      };
+    }
+    return (sec / 60).round();
+  }
 }
 
 class CoachPlan {
@@ -133,7 +148,7 @@ const List<String> kCoachMissingFromCatalog = ['Latzug-Maschine'];
 
 const CoachPlan kCoachPlanAB = CoachPlan(
   id: 'ab',
-  version: 1,
+  version: 2,
   name: 'Plan A/B · Ganzkörper',
   blurb: 'Einstieg: Maschinen und Kurzhanteln, 8–12 Wdh., 3× pro Woche.',
   workouts: [
@@ -183,11 +198,12 @@ const CoachPlan kCoachPlanAB = CoachPlan(
       CoachSlot(
         id: 'treadmill-incline-walk',
         exercise: 'treadmill-incline-walk',
-        sets: 1, seconds: 15 * 60, rest: 0,
+        sets: 1, seconds: 35 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['elliptical'],
-        note: 'Steigung 8–12 %, Tempo 4,5–5,5 km/h, 15–20 min.',
+        alternatives: ['elliptical', 'cycling'],
+        note: 'Steigung 8–12 %, Tempo 4,5–5,5 km/h. '
+            'Woche 1–2: 20–25 min, danach 35–40 min. Du kannst dabei noch reden.',
       ),
     ]),
     CoachWorkout(id: 'coach-b', name: 'Training B', slots: [
@@ -237,13 +253,14 @@ const CoachPlan kCoachPlanAB = CoachPlan(
         alternatives: ['G08RZcQ'], // Cable Curl
       ),
       CoachSlot(
-        id: 'stair-climber',
-        exercise: 'stair-climber',
-        sets: 1, seconds: 10 * 60, rest: 0,
+        id: 'cycling',
+        exercise: 'cycling',
+        sets: 1, seconds: 35 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['rowing', 'cycling'],
-        note: 'Stairmaster oder Rudergerät 10–15 min. Rad: 30 s schnell / 60 s locker.',
+        alternatives: ['elliptical', 'rowing', 'stair-climber'],
+        note: 'Woche 1–2: 20–25 min, danach 35–40 min, locker. '
+            'Rudergerät oder Stairmaster sind härter: dort 10–15 min, den Rest am Rad.',
       ),
     ]),
   ],
@@ -259,7 +276,7 @@ const LoadStep _bar = LoadStep(2.5);
 
 const CoachPlan kCoachPlanCD = CoachPlan(
   id: 'cd',
-  version: 1,
+  version: 2,
   name: 'Plan C/D · Ganzkörper',
   blurb: 'Schwerere Grundübungen (6–10 Wdh.) und neue Varianten, weiter 3× pro Woche.',
   workouts: [
@@ -309,11 +326,11 @@ const CoachPlan kCoachPlanCD = CoachPlan(
       CoachSlot(
         id: 'elliptical',
         exercise: 'elliptical',
-        sets: 1, seconds: 15 * 60, rest: 0,
+        sets: 1, seconds: 35 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['cycling'],
-        note: 'Crosstrainer 15 min, zügig (du kannst gerade noch reden).',
+        alternatives: ['treadmill-incline-walk', 'cycling'],
+        note: '35–40 min, zügig: du kannst gerade noch reden.',
       ),
     ]),
     CoachWorkout(id: 'coach-d', name: 'Training D', slots: [
@@ -371,13 +388,14 @@ const CoachPlan kCoachPlanCD = CoachPlan(
         alternatives: ['PdmaD0N'], // Dumbbell Overhead Triceps Extension
       ),
       CoachSlot(
-        id: 'rowing',
-        exercise: 'rowing',
-        sets: 1, seconds: 12 * 60, rest: 0,
+        id: 'treadmill-incline-walk',
+        exercise: 'treadmill-incline-walk',
+        sets: 1, seconds: 30 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['stair-climber'],
-        note: 'Rudergerät 10–15 min, gleichmäßig.',
+        alternatives: ['cycling', 'rowing', 'stair-climber'],
+        note: 'Steigung 8–12 %, 30 min (Training D hat eine Übung mehr). '
+            'Rudergerät oder Stairmaster sind härter: dort 10–15 min, den Rest am Laufband.',
       ),
     ]),
   ],
@@ -385,7 +403,7 @@ const CoachPlan kCoachPlanCD = CoachPlan(
 
 const CoachPlan kCoachPlanUL = CoachPlan(
   id: 'ul',
-  version: 1,
+  version: 2,
   name: 'Oberkörper/Unterkörper',
   blurb: '4 Einheiten in Rotation, je Muskel mehr Sätze. Passt, wenn du regelmäßig 4× trainierst.',
   perWeek: 4,
@@ -439,11 +457,11 @@ const CoachPlan kCoachPlanUL = CoachPlan(
       CoachSlot(
         id: 'treadmill-incline-walk',
         exercise: 'treadmill-incline-walk',
-        sets: 1, seconds: 15 * 60, rest: 0,
+        sets: 1, seconds: 30 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['elliptical'],
-        note: 'Steigung 8–12 %, Tempo 4,5–5,5 km/h.',
+        alternatives: ['elliptical', 'cycling'],
+        note: 'Steigung 8–12 %, Tempo 4,5–5,5 km/h, 30 min.',
       ),
     ]),
     CoachWorkout(id: 'coach-u1', name: 'Unterkörper 1', slots: [
@@ -492,11 +510,11 @@ const CoachPlan kCoachPlanUL = CoachPlan(
       CoachSlot(
         id: 'cycling',
         exercise: 'cycling',
-        sets: 1, seconds: 12 * 60, rest: 0,
+        sets: 1, seconds: 25 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['rowing'],
-        note: 'Intervalle: 30 s schnell, 60 s locker.',
+        alternatives: ['elliptical', 'rowing'],
+        note: '5 min einrollen, dann 10 × (30 s schnell, 60 s locker), 5 min ausrollen.',
       ),
     ]),
     CoachWorkout(id: 'coach-o2', name: 'Oberkörper 2', slots: [
@@ -545,13 +563,13 @@ const CoachPlan kCoachPlanUL = CoachPlan(
         alternatives: ['PdmaD0N'],
       ),
       CoachSlot(
-        id: 'stair-climber',
-        exercise: 'stair-climber',
-        sets: 1, seconds: 10 * 60, rest: 0,
+        id: 'elliptical',
+        exercise: 'elliptical',
+        sets: 1, seconds: 30 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['rowing'],
-        note: 'Stairmaster 10–15 min.',
+        alternatives: ['stair-climber', 'rowing', 'cycling'],
+        note: '30 min locker bis zügig. Stairmaster oder Rudergerät: 10–15 min, den Rest am Crosstrainer.',
       ),
     ]),
     CoachWorkout(id: 'coach-u2', name: 'Unterkörper 2', slots: [
@@ -597,13 +615,13 @@ const CoachPlan kCoachPlanUL = CoachPlan(
         alternatives: ['uWpxD4v'],
       ),
       CoachSlot(
-        id: 'elliptical',
-        exercise: 'elliptical',
-        sets: 1, seconds: 15 * 60, rest: 0,
+        id: 'cycling',
+        exercise: 'cycling',
+        sets: 1, seconds: 30 * 60, rest: 0,
         mode: SlotMode.cardio,
         warmup: false,
-        alternatives: ['cycling'],
-        note: 'Crosstrainer 15 min.',
+        alternatives: ['elliptical', 'treadmill-incline-walk'],
+        note: '30 min locker, die Beine sind vom Training schon müde.',
       ),
     ]),
   ],

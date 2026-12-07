@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/coach/catalog_de.dart';
 import 'package:gymmane/coach/coach_food.dart';
 import 'package:gymmane/coach/coach_plan.dart';
+import 'package:gymmane/coach/coach_texts.dart';
 import 'package:gymmane/coach/exercise_tips_de.dart';
 import 'package:gymmane/models/nutrition.dart';
 import 'package:gymmane/services/food_library.dart';
@@ -98,6 +99,12 @@ void main() {
       expect(mealForRecipe(RecipeCat.snack, 10), Meal.snacks);
     });
 
+    test('session length reads as hours and minutes', () {
+      expect(CoachText.duration(47), 'ca. 45 min');
+      expect(CoachText.duration(98), 'ca. 1:40 h');
+      expect(CoachText.duration(60), 'ca. 1:00 h');
+    });
+
     test('goals: carbs fill the rest of the calories', () {
       expect(coachCarbsFor(kCoachKcal), 284); // (2450 - 640 - 675) / 4
       expect(coachCarbsFor(2300), 246);
@@ -151,6 +158,11 @@ void main() {
           } else {
             expect(s.seconds, greaterThan(0), reason: s.id);
           }
+        }
+        // The user has about 2 hours per visit (warm-up, strength, cardio).
+        for (final w in plan.workouts) {
+          expect(w.minutes, inInclusiveRange(60, 110), reason: '${w.id}: ${w.minutes} min');
+          expect(w.slots.last.mode, SlotMode.cardio, reason: '${w.id}: cardio comes last');
         }
         // A superset needs a partner after it.
         for (final w in plan.workouts) {

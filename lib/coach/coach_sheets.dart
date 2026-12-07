@@ -615,7 +615,10 @@ class _PlanCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text(plan.name, style: AppTheme.f(15.5, weight: FontWeight.w800, color: gc.text))),
-          Text('${plan.perWeek}× / Woche', style: AppTheme.f(12, weight: FontWeight.w700, color: gc.textTertiary)),
+          Text(
+              '${plan.perWeek}× / Woche · '
+              '${CoachText.duration(plan.workouts.map((w) => w.minutes).reduce((a, b) => a > b ? a : b))}',
+              style: AppTheme.f(12, weight: FontWeight.w700, color: gc.textTertiary)),
         ]),
         const SizedBox(height: 4),
         Text(plan.blurb, style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textSecondary, height: 1.4)),
@@ -628,9 +631,13 @@ class _PlanCard extends StatelessWidget {
                 TextSpan(text: '${w.name}: ', style: AppTheme.f(12, weight: FontWeight.w700, color: gc.text)),
                 TextSpan(
                   text: [
+                    [
+                      for (final s in w.slots)
+                        if (s.mode == SlotMode.weight) _exName(s.exercise),
+                    ].join(', '),
                     for (final s in w.slots)
-                      if (s.mode == SlotMode.weight) _exName(s.exercise),
-                  ].join(', '),
+                      if (s.mode == SlotMode.cardio) 'Cardio ${s.seconds ~/ 60} min ${_exName(s.exercise)}',
+                  ].join(' · '),
                   style: AppTheme.f(12, weight: FontWeight.w500, color: gc.textSecondary),
                 ),
               ]),

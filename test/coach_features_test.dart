@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/coach/coach_body.dart';
 import 'package:gymmane/coach/coach_food.dart';
+import 'package:gymmane/coach/coach_plan.dart';
 import 'package:gymmane/coach/coach_reminders.dart';
 import 'package:gymmane/l10n/l10n.dart';
 import 'package:gymmane/models/nutrition.dart';
@@ -210,6 +211,18 @@ void main() {
       expect(routine('coach-c')!.archived, isFalse);
       expect(fit.sessions.length, 2);
       expect(fit.coachWeekNow, 1, reason: 'a new plan starts with a calibration week');
+    });
+
+    test('an installed older plan version is updated at start, history stays', () {
+      _workout('coach-b', 2);
+      fit.coachPlanVersion = 1;
+      routine('coach-b')!.exerciseIds.add('stair-climber');
+      fit.ensureCoachPlan();
+      expect(fit.coachPlanVersion, kCoachPlanAB.version);
+      expect(routine('coach-b')!.exerciseIds.last, 'cycling');
+      expect(routine('coach-b')!.exerciseIds, isNot(contains('stair-climber')));
+      expect(fit.sessions.length, 1);
+      expect(fit.coachNextRoutine?.id, 'coach-a');
     });
 
     test('upper/lower has four workouts; switching back revives A/B', () {
