@@ -598,7 +598,7 @@ class SessionScreen extends StatelessWidget {
                     Navigator.pop(sheet);
                     fit.moveSessionExercise(i, 1);
                   }),
-                if (i < s.exercises.length - 1)
+                if (i < s.exercises.length - 1 && (ex.linkedNext || !fit.coachHides(CoachHide.setTechniques))) // COACH
                   OptionItem(ex.linkedNext ? t.supersetUnlink : t.supersetLink,
                       icon: ex.linkedNext ? PhosphorIconsRegular.linkBreak : PhosphorIconsRegular.link, onTap: () {
                     Navigator.pop(sheet);
@@ -3447,7 +3447,7 @@ Widget _overviewRow(BuildContext sheet, GymColors gc, WorkoutSession s, int i) {
               ],
             ),
           ),
-          if (i < s.exercises.length - 1)
+          if (i < s.exercises.length - 1 && (e.linkedNext || !fit.coachHides(CoachHide.setTechniques))) // COACH
             Semantics(
               button: true,
               toggled: e.linkedNext,

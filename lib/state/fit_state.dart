@@ -44,9 +44,7 @@ import '../services/train_reminder.dart';
 import '../services/voice_coach.dart';
 import '../services/workout_import.dart';
 // COACH: coach feature (lib/coach/), mixed in last as CoachState.
-import '../coach/coach_plan.dart';
-import '../coach/coach_rules.dart';
-import '../coach/coach_texts.dart';
+import '../coach/coach_core.dart';
 
 part 'awards_state.dart';
 part 'circuit_state.dart';

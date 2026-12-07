@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../app/desktop.dart';
+import '../coach/coach_ui.dart'; // COACH
 import '../l10n/l10n.dart';
 import '../models/profile.dart';
 import '../services/food_library.dart';
@@ -179,6 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: _boxes(
                   context,
                   children: [
+                    ...[const CoachProfileCard(), const SizedBox(height: 30)], // COACH: coach mode, plan, reminders
                     if (fit.gamification) ...[
                       Rise(
                         index: 1,
@@ -190,6 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                       ),
                       const SizedBox(height: 30),
                     ],
+                    if (!fit.coachHides(CoachHide.moments)) ...[ // COACH: no gym snapshots in focus mode
                     _photosTile(
                       context,
                       Rise(
@@ -204,6 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                       ),
                     ),
                     const SizedBox(height: 30),
+                    ], // COACH
                     if (fit.passOn) ...[
                       Rise(
                         index: 3,

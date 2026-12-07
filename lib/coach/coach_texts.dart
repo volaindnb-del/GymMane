@@ -19,6 +19,9 @@ abstract final class CoachText {
   static const protein = 'Protein';
   static const doneToday = 'Heute erledigt';
 
+  // Reminders
+  static String trainReminderBody(String next) => '3 Tage ohne Training. Heute passt $next gut.';
+
   static String situation(Situation s, {required String next, int week = 1}) => switch (s) {
         Situation.firstTime => 'Los geht’s mit $next. Woche 1 heißt: Gewichte finden, nicht Rekorde jagen.',
         Situation.doneToday => 'Training erledigt. Jetzt zählen Essen, Schritte und Schlaf.',
@@ -86,4 +89,113 @@ abstract final class CoachText {
   static const licenseFonts = 'Schriften: Nunito u. a. unter der SIL Open Font License.';
   static const sourceFork = 'Quellcode dieser Version';
   static const sourceUpstream = 'Original-Projekt';
+
+  // Nutrition
+  static const recipes = 'Rezepte';
+  static const recipesHint = 'Pescetarisch, laktosefrei, mindestens 30 g Protein pro Portion.';
+  static const recipeCatBreakfast = 'Frühstück';
+  static const recipeCatMain = 'Mittag & Abend';
+  static const recipeCatSnack = 'Snacks';
+  static const ingredients = 'ZUTATEN (1 PORTION)';
+  static const steps = 'SO GEHT’S';
+  static const logRecipe = 'Als Mahlzeit eintragen';
+  static String logged(String name) => '$name eingetragen';
+  static const undo = 'Rückgängig';
+  static const favorites = 'FAVORITEN';
+  static const favoritesEmpty = 'Tipp: Markier ein Rezept mit dem Stern, dann trägst du es hier mit einem Tap ein.';
+  static const allRecipes = 'Alle Rezepte';
+  static String minutes(int m) => '$m min';
+  static const kcalTitle = 'Kalorienziel anpassen?';
+  static String kcalLower(double rate, int from, int to) =>
+      'Dein 7-Tage-Schnitt ist in 2 Wochen nur um ${kg(-rate)} pro Woche gesunken. '
+      'Vorschlag: Ziel von ${grouped(from)} auf ${grouped(to)} kcal senken.';
+  static String kcalRaise(double rate, int from, int to) =>
+      'Du nimmst gerade ${kg(-rate)} pro Woche ab, das ist schneller als gesund. '
+      'Vorschlag: Ziel von ${grouped(from)} auf ${grouped(to)} kcal erhöhen.';
+  static const kcalAccept = 'Übernehmen';
+  static const kcalDismiss = 'Nicht jetzt';
+
+  // Body
+  static const weight = 'GEWICHT';
+  static const weightTitle = 'Gewichtsverlauf';
+  static const average7 = '7-Tage-Schnitt';
+  static const perWeek = 'pro Woche';
+  static const corridor = 'Zielbereich: 0,5–0,9 kg weniger pro Woche';
+  static const weighIns = 'Einträge';
+  static const onTrack = 'Im Zielbereich';
+  static const tooSlow = 'Langsamer als geplant';
+  static const tooFast = 'Schneller als geplant';
+  static const notEnough = 'Noch zu wenig Einträge für einen Trend. Wieg dich ein paar Tage hintereinander.';
+  static const weightRule = 'Gewicht schwankt täglich um 1–2 kg. Nur der Wochenschnitt zählt.';
+  static String kg(double v) => '${v.toStringAsFixed(1).replaceAll('.', ',')} kg';
+  /// "+0,4 kg", "−0,6 kg"; anything that rounds to 0,0 is "±0,0 kg".
+  static String signedKg(double v) => v.abs() < 0.05 ? '±${kg(0)}' : '${v > 0 ? '+' : '−'}${kg(v.abs())}';
+
+  // Weekly report
+  static const weekThis = 'DIESE WOCHE';
+  static const weekLast = 'LETZTE WOCHE';
+  static String workouts(int n, int goal) => '$n von $goal Trainings';
+  static const noGains = 'Noch keine neuen Gewichte. Sobald du steigerst, steht es hier.';
+
+  // Plans
+  static const planTitle = 'Trainingsplan';
+  static String planWeek(int w) => 'Woche $w';
+  static const planSwitch = 'Plan wechseln';
+  static const planCurrent = 'Aktuell';
+  static const planPick = 'Wählen';
+  static String planHint(String plan, int weeks) =>
+      'Du trainierst seit $weeks Wochen nach $plan. Zeit für neue Reize: Plan C wartet.';
+  static const planHintShow = 'Pläne ansehen';
+  static const planHintLater = 'Später';
+  static const planSwitchNote =
+      'Deine Verläufe und Rekorde bleiben. Übungen, die du schon kennst, starten mit deinem letzten Gewicht. '
+      'Neue Übungen fragen nach einem Startgewicht.';
+  static String planSwitched(String name) => 'Neuer Plan: $name';
+
+  // Settings sheet
+  static const settingsTitle = 'Coach';
+  static const coachMode = 'Coach-Modus';
+  static const coachModeHint = 'Führt dich durch den Plan und blendet aus, was du dafür nicht brauchst.';
+  static const coachModeOff =
+      'Aus: Alle GymMane-Bereiche sind wieder sichtbar, deine Schalter von vorher gelten wieder.';
+  static const reminders = 'ERINNERUNGEN';
+  static const remindWeigh = 'Gewicht';
+  static const remindWeighHint = 'Täglich um 8:00, außer du hast dich schon gewogen';
+  static const remindWaist = 'Bauchumfang';
+  static const remindWaistHint = 'Sonntags um 9:00';
+  static const remindPhotos = 'Fortschrittsfotos';
+  static const remindPhotosHint = 'Alle 14 Tage';
+  static const remindTrain = 'Training';
+  static const remindTrainHint = 'Nach 3 Tagen ohne Training um 17:00';
+  static const remindWeb = 'Erinnerungen kommen nur in der Handy-App.';
+  static const more = 'MEHR';
+  static const howTo = 'So funktioniert’s';
+  static const hidden = 'Ausgeblendet im Coach-Modus';
+  static const hiddenList =
+      'Level und Medaillen, Gym-Pass, Routen, Recovery, Rechner, Circuit-Timer, Importe aus anderen Apps, '
+      'Strava-Export, Widgets, NFC, Sprachcoach, Puls, Schnappschüsse, Supersätze verknüpfen, Cluster- und Rest-Pause-Sätze, Check-in vor dem Training, '
+      'KI-Funktionen, Supplements und Fasten.';
+
+  // How it works (briefing 4.8)
+  static const howToRules = [
+    ('Du trainierst immer das Workout, das als Nächstes dran ist.', 'Verpasste Tage sind egal. Die App zeigt dir einfach das nächste.'),
+    ('Woche 1: Gewichte finden.', 'Bei jedem Satz noch etwa 3 Wiederholungen übrig lassen.'),
+    ('Ab Woche 2: 1–2 Wiederholungen vor dem Versagen aufhören.', 'So wirst du stärker, ohne dich zu verletzen.'),
+    ('Alle Sätze am oberen Ende geschafft?', 'Nächstes Mal mehr Gewicht. Die App schlägt es dir vor.'),
+    ('Technik geht immer vor Gewicht.', 'Lieber eine Stufe leichter und sauber.'),
+    ('Fettverlust passiert hauptsächlich über die Ernährung.', 'Kalorienziel und 160 g Protein sind dein größter Hebel.'),
+    ('8.000–10.000 Schritte am Tag.', 'Spazieren zählt voll.'),
+    ('Gewicht schwankt täglich um 1–2 kg.', 'Nur der Wochenschnitt zählt.'),
+    ('Schmerzen (nicht Muskelbrennen): Alternative wählen.', 'Bei anhaltenden Beschwerden ärztlich abklären lassen.'),
+  ];
+
+  static String grouped(int v) {
+    final s = v.abs().toString();
+    final b = StringBuffer(v < 0 ? '-' : '');
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
 }

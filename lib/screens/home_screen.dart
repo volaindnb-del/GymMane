@@ -285,6 +285,7 @@ class HomeScreen extends StatelessWidget {
                     onTap: fit.goRoutines,
                   ),
                 ),
+                if (!fit.coachHides(CoachHide.tools)) ...[ // COACH: no calculators in focus mode
                 const SizedBox(width: 10),
                 Expanded(
                   child: HomeFolder(
@@ -294,6 +295,7 @@ class HomeScreen extends StatelessWidget {
                     onTap: fit.goTools,
                   ),
                 ),
+                ], // COACH
                 const SizedBox(width: 10),
                 Expanded(
                   child: HomeFolder(

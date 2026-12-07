@@ -884,8 +884,10 @@ class SettingsScreen extends StatelessWidget {
             const ServerCard(),
             const SizedBox(height: 12),
           ],
+          if (!fit.coachHides(CoachHide.appImports)) ...[ // COACH: no app imports in focus mode
           ImportCard(onTap: () => _openImportApps(context)),
           const SizedBox(height: 12),
+          ], // COACH
           _linkGroup(gc, [
               if (fit.routesOn) (PhosphorIconsRegular.mapTrifold, t.importRoute, () => importRoutes(context)),
               (PhosphorIconsRegular.fileCsv, t.exportCsv, () => _exportCsv(context)),
@@ -895,10 +897,11 @@ class SettingsScreen extends StatelessWidget {
               if (AutoBackup.instance.supported)
                 (PhosphorIconsRegular.clockCounterClockwise, t.autoBackup, () => showAutoBackupSheet(context)),
               if (WatchLink.instance.available) (PhosphorIconsRegular.watch, t.watchRow, () => showWatchSheet(context)),
+              if (!fit.coachHides(CoachHide.strava)) // COACH: no Strava export in focus mode
               (PhosphorIconsRegular.export, t.stravaRow, () => showStravaSheet(context)),
               (PhosphorIconsRegular.barbell, t.clearWorkouts, () => _clearWorkouts(context)),
               (PhosphorIconsRegular.trash, t.resetData, () => _resetAll(context)),
-          ], danger: (AutoBackup.instance.supported ? 6 : 5) + (fit.routesOn ? 1 : 0) + (WatchLink.instance.available ? 1 : 0)),
+          ], danger: (AutoBackup.instance.supported ? 6 : 5) + (fit.routesOn ? 1 : 0) + (WatchLink.instance.available ? 1 : 0) - (fit.coachHides(CoachHide.strava) ? 1 : 0) /* COACH */),
         ];
       default:
         return [
@@ -1026,7 +1029,7 @@ class SettingsScreen extends StatelessWidget {
         (t.gamificationSetting, PhosphorIconsRegular.medal),
         (t.gymPass, PhosphorIconsRegular.qrCode),
       ]),
-      if (onMobile)
+      if (onMobile && !fit.coachHides(CoachHide.widgets)) // COACH: no widgets section in focus mode
         _Category('widgets', PhosphorIconsRegular.squaresFour, _sectionTitle('widgets'), [
           (t.addActivityWidget, PhosphorIconsRegular.squaresFour),
           (t.addStatsWidget, PhosphorIconsRegular.chartBar),
@@ -1047,9 +1050,9 @@ class SettingsScreen extends StatelessWidget {
         (t.importBackup, PhosphorIconsRegular.downloadSimple),
         (t.autoBackup, PhosphorIconsRegular.clockCounterClockwise),
         if (WatchLink.instance.available) (t.watchRow, PhosphorIconsRegular.watch),
-        (t.importFromApp, PhosphorIconsRegular.arrowSquareIn),
+        if (!fit.coachHides(CoachHide.appImports)) (t.importFromApp, PhosphorIconsRegular.arrowSquareIn), // COACH
         (t.importRoute, PhosphorIconsRegular.mapTrifold),
-        (t.stravaRow, PhosphorIconsRegular.export),
+        if (!fit.coachHides(CoachHide.strava)) (t.stravaRow, PhosphorIconsRegular.export), // COACH
         (t.clearWorkouts, PhosphorIconsRegular.barbell),
         (t.resetData, PhosphorIconsRegular.trash),
       ]),

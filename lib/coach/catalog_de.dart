@@ -1,6 +1,6 @@
 // COACH: German exercise names and instructions, plugged into GymMane's
 // per-language catalogue maps in lib/l10n/l10n.dart. Covers every exercise of
-// plan A/B including alternatives. Other exercises fall back to English.
+// every coach plan including alternatives. Other exercises fall back to English.
 
 const Map<String, String> kExerciseNameDe = {
   '7zdxRTl': 'Beinpresse',
@@ -32,6 +32,28 @@ const Map<String, String> kExerciseNameDe = {
   'rowing': 'Rudergerät',
   'cycling': 'Ergometer (Rad)',
   'outdoor-walk': 'Spazieren',
+  // Plan C/D and upper/lower (phase 3)
+  'NNoHCEA': 'Kniebeuge an der Multipresse',
+  'EIeI8Vf': 'Bankdrücken (Langhantel)',
+  'close-grip-lat-pulldown': 'Latzug, enger Griff',
+  'hip-thrust': 'Hip Thrust (Langhantel)',
+  'CqhoytW': 'Hip Thrust an der Multipresse',
+  'uWpxD4v': 'Hängendes Knieheben',
+  'wQ2c4XD': 'Rumänisches Kreuzheben (Langhantel)',
+  'one-arm-dumbbell-row': 'Einarmiges Kurzhantelrudern',
+  'qx4fgX7': 'Bulgarian Split Squat (Kurzhanteln)',
+  'smith-machine-bulgarian-split-squat': 'Bulgarian Split Squat an der Multipresse',
+  'leg-extension': 'Beinstrecker',
+  'face-pull': 'Face Pulls',
+  'myfUsKf': 'Reverse Butterfly (Maschine)',
+  'slDvUAU': 'Hammer-Curls',
+  '2IxROQ1': 'Trizepsdrücken über Kopf am Kabel',
+  'PdmaD0N': 'Trizepsdrücken über Kopf (Kurzhantel)',
+  'ykUOVze': 'Wadenheben stehend (Maschine)',
+  'IeDEXTe': 'Wadenheben an der Beinpresse',
+  'RVwzP10': 'Latzug am Kabel',
+  'trqKQv2': 'Bankdrücken an der Multipresse',
+  'aaXr7ld': 'T-Bar-Rudern',
 };
 
 const Map<String, List<String>> kExerciseStepsDe = {
@@ -202,5 +224,132 @@ const Map<String, List<String>> kExerciseStepsDe = {
     'Tritt gleichmäßig, Oberkörper ruhig.',
     'Intervalle: 30 s schnell mit mehr Widerstand, dann 60 s locker.',
     'Wiederhol das über die ganze Zeit.',
+  ],
+  // Plan C/D and upper/lower (phase 3)
+  'NNoHCEA': [
+    'Stell dich unter die Stange, sie liegt auf dem oberen Rücken, nicht im Nacken.',
+    'Füße etwa schulterbreit und leicht vor der Stange, Zehen leicht nach außen.',
+    'Entriegle die Stange und geh kontrolliert in die Hocke, bis die Oberschenkel etwa waagrecht sind.',
+    'Drück dich über die ganze Fußsohle nach oben und hak die Stange oben wieder ein.',
+  ],
+  'EIeI8Vf': [
+    'Leg dich so auf die Bank, dass deine Augen unter der Stange sind.',
+    'Greif etwas breiter als schulterbreit, Schulterblätter zusammen und nach unten.',
+    'Heb die Stange aus und senk sie kontrolliert zur unteren Brust.',
+    'Drück sie nach oben, bis die Arme fast gestreckt sind.',
+  ],
+  'close-grip-lat-pulldown': [
+    'Häng den engen V-Griff ein und setz dich, die Oberschenkel liegen fest unter den Polstern.',
+    'Lehn dich leicht zurück, Brust raus.',
+    'Zieh den Griff zur oberen Brust, die Ellbogen gehen eng am Körper nach unten.',
+    'Kontrolliert zurück, bis die Arme fast gestreckt sind.',
+  ],
+  'hip-thrust': [
+    'Setz dich vor eine Bank, die Kante liegt unter deinen Schulterblättern.',
+    'Roll die Stange mit Polster über die Hüfte, Füße hüftbreit aufstellen.',
+    'Drück die Hüfte nach oben, bis Oberkörper und Oberschenkel eine Linie bilden.',
+    'Oben 1 s halten, dann kontrolliert absenken.',
+  ],
+  'CqhoytW': [
+    'Stell eine Bank quer unter die Multipresse und leg den oberen Rücken an die Kante.',
+    'Die Stange liegt mit Polster auf der Hüfte, Füße hüftbreit.',
+    'Entriegle und drück die Hüfte nach oben, bis sie gestreckt ist.',
+    'Oben kurz halten, dann kontrolliert ablassen.',
+  ],
+  'uWpxD4v': [
+    'Häng dich mit gestreckten Armen an die Klimmzugstange oder stütz dich in der Dip-Station ab.',
+    'Spann den Bauch an, die Beine hängen ruhig.',
+    'Zieh die Knie zur Brust und roll das Becken dabei leicht ein.',
+    'Langsam ablassen, ohne zu schwingen.',
+  ],
+  'wQ2c4XD': [
+    'Steh hüftbreit, die Stange hängt in den Händen vor den Oberschenkeln.',
+    'Knie leicht gebeugt, Rücken gerade.',
+    'Schieb die Hüfte nach hinten und führ die Stange eng an den Beinen bis knapp unter die Knie.',
+    'Mit der Hüfte nach vorne zurück in den Stand.',
+  ],
+  'one-arm-dumbbell-row': [
+    'Stütz Knie und Hand derselben Seite auf eine Bank, der Rücken ist waagrecht.',
+    'Die Hantel hängt mit gestrecktem Arm unter der Schulter.',
+    'Zieh sie zur Hüfte, der Ellbogen bleibt nah am Körper.',
+    'Kontrolliert ablassen und unten ganz strecken.',
+  ],
+  'qx4fgX7': [
+    'Stell dich etwa einen großen Schritt vor eine Bank und leg den hinteren Fußrücken darauf.',
+    'Kurzhanteln seitlich, Oberkörper aufrecht.',
+    'Senk das hintere Knie Richtung Boden, bis der vordere Oberschenkel etwa waagrecht ist.',
+    'Drück dich über die vordere Ferse hoch. Erst alle Wdh. auf einer Seite, dann wechseln.',
+  ],
+  'smith-machine-bulgarian-split-squat': [
+    'Stell eine Bank hinter die Multipresse, die Stange liegt auf dem oberen Rücken.',
+    'Hinteren Fußrücken auf die Bank, der vordere Fuß steht etwas vor der Stange.',
+    'Senk dich ab, bis das hintere Knie knapp über dem Boden ist.',
+    'Über die vordere Ferse hochdrücken, dann Seite wechseln.',
+  ],
+  'leg-extension': [
+    'Stell die Rückenlehne so ein, dass deine Knie auf Höhe der Drehachse sind.',
+    'Die Fußrolle liegt knapp über den Knöcheln.',
+    'Streck die Beine, bis sie fast gerade sind, und halte oben 1 s.',
+    'Langsam zurück, ohne das Gewicht abzulegen.',
+  ],
+  'face-pull': [
+    'Stell den Kabelzug auf Kopfhöhe ein und häng das Seil ein.',
+    'Greif das Seil von oben und geh einen Schritt zurück.',
+    'Zieh das Seil Richtung Stirn und zieh die Enden dabei auseinander.',
+    'Kurz halten, dann kontrolliert zurück.',
+  ],
+  'myfUsKf': [
+    'Setz dich mit der Brust zur Rückenlehne der Butterfly-Maschine.',
+    'Griffe auf Schulterhöhe, Arme fast gestreckt.',
+    'Führ die Arme in einem großen Bogen nach hinten, bis sie etwa auf Körperlinie sind.',
+    'Langsam zurück.',
+  ],
+  'slDvUAU': [
+    'Steh aufrecht, die Kurzhanteln seitlich, die Daumen zeigen nach vorne.',
+    'Die Oberarme bleiben am Körper.',
+    'Beug die Arme und heb die Hanteln bis etwa auf Schulterhöhe.',
+    'Langsam ablassen und unten fast strecken.',
+  ],
+  '2IxROQ1': [
+    'Häng das Seil unten am Kabelzug ein und dreh dich mit dem Rücken zum Gerät.',
+    'Halte das Seil hinter dem Kopf, die Ellbogen zeigen nach vorne-oben.',
+    'Streck die Arme nach vorne-oben, bis sie fast gerade sind.',
+    'Langsam zurück, bis du eine Dehnung im Trizeps spürst.',
+  ],
+  'PdmaD0N': [
+    'Halte eine Kurzhantel mit beiden Händen an der oberen Scheibe über dem Kopf.',
+    'Die Ellbogen zeigen nach vorne, die Oberarme sind nah am Kopf.',
+    'Senk die Hantel hinter den Kopf, bis die Unterarme etwa waagrecht sind.',
+    'Streck die Arme wieder nach oben.',
+  ],
+  'ykUOVze': [
+    'Stell dich mit den Fußballen auf die Kante, die Polster liegen auf den Schultern.',
+    'Die Knie sind gestreckt, aber nicht durchgedrückt.',
+    'Drück dich so hoch wie möglich auf die Zehenspitzen.',
+    'Langsam ganz tief absenken, bis du die Dehnung spürst.',
+  ],
+  'IeDEXTe': [
+    'Setz dich in die Beinpresse, nur die Fußballen stehen am unteren Rand der Plattform.',
+    'Die Beine sind fast gestreckt, die Sicherung bleibt zu.',
+    'Drück die Plattform mit den Zehen weg.',
+    'Langsam zurück, bis die Fersen tief sind.',
+  ],
+  'RVwzP10': [
+    'Setz dich an den Latzug, die Oberschenkel liegen unter den Polstern.',
+    'Greif die Stange etwa schulterbreit.',
+    'Zieh die Stange zur oberen Brust, die Ellbogen gehen nach unten.',
+    'Kontrolliert nach oben, bis die Arme fast gestreckt sind.',
+  ],
+  'trqKQv2': [
+    'Stell die Bank so, dass die Stange über der unteren Brust läuft.',
+    'Greif etwas breiter als schulterbreit, Schulterblätter zusammen.',
+    'Entriegle und senk die Stange kontrolliert zur Brust.',
+    'Drück nach oben, bis die Arme fast gestreckt sind.',
+  ],
+  'aaXr7ld': [
+    'Stell dich über die T-Bar-Stange oder auf die Plattform der Maschine.',
+    'Oberkörper etwa 45° nach vorne, Rücken gerade, Knie leicht gebeugt.',
+    'Zieh den Griff zum Bauch und die Schulterblätter zusammen.',
+    'Kontrolliert ablassen.',
   ],
 };

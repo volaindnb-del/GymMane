@@ -194,8 +194,10 @@ class RoutinesScreen extends StatelessWidget {
         ),
       ],
       const SizedBox(height: 30),
+      if (!fit.coachHides(CoachHide.circuit)) ...[ // COACH: no circuit timer in focus mode
       const SizedBox(height: 30),
       const CircuitSection(),
+      ], // COACH
     ];
     if (DesktopScope.of(context)) {
       return RiseScope(

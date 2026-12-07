@@ -5,8 +5,8 @@
 // alternatives for when the machine is taken. Exercise ids are GymMane
 // catalogue ids, plus coach custom exercises defined below.
 //
-// To add a plan C later: add a CoachWorkout to a new CoachPlan and bump
-// [CoachPlan.version] so installed apps pick up the change.
+// Plans live in [kCoachPlans]. Changing a plan's data: bump its
+// [CoachPlan.version] so installed apps re-apply it.
 
 import '../models/exercise.dart';
 
@@ -77,8 +77,20 @@ class CoachWorkout {
 }
 
 class CoachPlan {
-  const CoachPlan({required this.id, required this.version, required this.workouts});
+  const CoachPlan({
+    required this.id,
+    required this.version,
+    required this.workouts,
+    this.name = '',
+    this.blurb = '',
+    this.perWeek = 3,
+  });
   final String id;
+  final String name;
+  final String blurb;
+
+  /// Sessions per week the plan is built for.
+  final int perWeek;
 
   /// Bump when the plan data changes so the app re-applies it.
   final int version;
@@ -122,6 +134,8 @@ const List<String> kCoachMissingFromCatalog = ['Latzug-Maschine'];
 const CoachPlan kCoachPlanAB = CoachPlan(
   id: 'ab',
   version: 1,
+  name: 'Plan A/B · Ganzkörper',
+  blurb: 'Einstieg: Maschinen und Kurzhanteln, 8–12 Wdh., 3× pro Woche.',
   workouts: [
     CoachWorkout(id: 'coach-a', name: 'Training A', slots: [
       CoachSlot(
@@ -234,6 +248,375 @@ const CoachPlan kCoachPlanAB = CoachPlan(
     ]),
   ],
 );
+
+// --- Phase 2 plans (after 8-12 weeks) ----------------------------------------
+//
+// C/D keeps three full-body sessions a week, with heavier basics (6-10 reps)
+// and new variations. Upper/lower is four sessions in rotation for weeks
+// with four workouts. Both rotate like A/B: always the one after the last.
+
+const LoadStep _bar = LoadStep(2.5);
+
+const CoachPlan kCoachPlanCD = CoachPlan(
+  id: 'cd',
+  version: 1,
+  name: 'Plan C/D · Ganzkörper',
+  blurb: 'Schwerere Grundübungen (6–10 Wdh.) und neue Varianten, weiter 3× pro Woche.',
+  workouts: [
+    CoachWorkout(id: 'coach-c', name: 'Training C', slots: [
+      CoachSlot(
+        id: 'NNoHCEA', // Smith Full Squat
+        exercise: 'NNoHCEA',
+        sets: 3, low: 6, high: 10, rest: 150,
+        step: LoadStep.heavyMachine,
+        alternatives: ['7zdxRTl'], // Leg Press
+      ),
+      CoachSlot(
+        id: 'EIeI8Vf', // Barbell Bench Press
+        exercise: 'EIeI8Vf',
+        sets: 3, low: 6, high: 10, rest: 150,
+        step: _bar,
+        alternatives: ['SpYC0Kp'], // Dumbbell Bench Press
+      ),
+      CoachSlot(
+        id: 'close-grip-lat-pulldown',
+        exercise: 'close-grip-lat-pulldown',
+        sets: 3, low: 8, high: 12, rest: 120,
+        alternatives: ['RVwzP10'], // Cable Pulldown
+      ),
+      CoachSlot(
+        id: 'hip-thrust',
+        exercise: 'hip-thrust',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.heavyMachine,
+        alternatives: ['CqhoytW'], // Smith Hip Thrust
+      ),
+      CoachSlot(
+        id: 'DsgkuIt', // Dumbbell Lateral Raise
+        exercise: 'DsgkuIt',
+        sets: 3, low: 12, high: 15, rest: 60,
+        step: LoadStep.dumbbells,
+        alternatives: ['goJ6ezq'], // Cable Lateral Raise
+      ),
+      CoachSlot(
+        id: 'uWpxD4v', // Hanging Knee Raise
+        exercise: 'uWpxD4v',
+        sets: 3, low: 10, high: 15, rest: 60,
+        warmup: false,
+        alternatives: ['WW95auq'], // Cable Kneeling Crunch
+        altRanges: {'WW95auq': (12, 15)},
+      ),
+      CoachSlot(
+        id: 'elliptical',
+        exercise: 'elliptical',
+        sets: 1, seconds: 15 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['cycling'],
+        note: 'Crosstrainer 15 min, zügig (du kannst gerade noch reden).',
+      ),
+    ]),
+    CoachWorkout(id: 'coach-d', name: 'Training D', slots: [
+      CoachSlot(
+        id: 'wQ2c4XD', // Barbell Romanian Deadlift
+        exercise: 'wQ2c4XD',
+        sets: 3, low: 6, high: 10, rest: 150,
+        step: _bar,
+        alternatives: ['nUwVh7b'], // Dumbbell Romanian Deadlift
+      ),
+      CoachSlot(
+        id: '3d7wHyd', // Seated Dumbbell Shoulder Press
+        exercise: '3d7wHyd',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['67n3r98'], // Lever Shoulder Press
+      ),
+      CoachSlot(
+        id: 'one-arm-dumbbell-row',
+        exercise: 'one-arm-dumbbell-row',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['fUBheHs'], // Cable Seated Row
+      ),
+      CoachSlot(
+        id: 'qx4fgX7', // Dumbbell (Bulgarian) Split Squat
+        exercise: 'qx4fgX7',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['smith-machine-bulgarian-split-squat'],
+        note: 'Wdh. pro Bein.',
+      ),
+      CoachSlot(
+        id: 'leg-extension',
+        exercise: 'leg-extension',
+        sets: 2, low: 12, high: 15, rest: 60,
+      ),
+      CoachSlot(
+        id: 'face-pull',
+        exercise: 'face-pull',
+        sets: 3, low: 12, high: 15, rest: 60,
+        alternatives: ['myfUsKf'], // Machine Reverse Fly
+      ),
+      CoachSlot(
+        id: 'slDvUAU', // Dumbbell Hammer Curl
+        exercise: 'slDvUAU',
+        sets: 2, low: 10, high: 15, rest: 60,
+        step: LoadStep.dumbbells,
+        supersetWithNext: true,
+      ),
+      CoachSlot(
+        id: '2IxROQ1', // Cable Overhead Triceps Extension (rope)
+        exercise: '2IxROQ1',
+        sets: 2, low: 10, high: 15, rest: 60,
+        alternatives: ['PdmaD0N'], // Dumbbell Overhead Triceps Extension
+      ),
+      CoachSlot(
+        id: 'rowing',
+        exercise: 'rowing',
+        sets: 1, seconds: 12 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['stair-climber'],
+        note: 'Rudergerät 10–15 min, gleichmäßig.',
+      ),
+    ]),
+  ],
+);
+
+const CoachPlan kCoachPlanUL = CoachPlan(
+  id: 'ul',
+  version: 1,
+  name: 'Oberkörper/Unterkörper',
+  blurb: '4 Einheiten in Rotation, je Muskel mehr Sätze. Passt, wenn du regelmäßig 4× trainierst.',
+  perWeek: 4,
+  workouts: [
+    CoachWorkout(id: 'coach-o1', name: 'Oberkörper 1', slots: [
+      CoachSlot(
+        id: 'EIeI8Vf', // Barbell Bench Press
+        exercise: 'EIeI8Vf',
+        sets: 3, low: 6, high: 10, rest: 150,
+        step: _bar,
+        alternatives: ['SpYC0Kp'],
+      ),
+      CoachSlot(
+        id: 'fUBheHs', // Cable Seated Row
+        exercise: 'fUBheHs',
+        sets: 3, low: 8, high: 12, rest: 120,
+        alternatives: ['7I6LNUG'],
+      ),
+      CoachSlot(
+        id: '3d7wHyd', // Seated Dumbbell Shoulder Press
+        exercise: '3d7wHyd',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['67n3r98'],
+      ),
+      CoachSlot(
+        id: 'wide-grip-lat-pulldown',
+        exercise: 'wide-grip-lat-pulldown',
+        sets: 3, low: 8, high: 12, rest: 120,
+        alternatives: [kLatMachineId],
+      ),
+      CoachSlot(
+        id: 'goJ6ezq', // Cable Lateral Raise
+        exercise: 'goJ6ezq',
+        sets: 3, low: 12, high: 15, rest: 60,
+        alternatives: ['DsgkuIt'],
+      ),
+      CoachSlot(
+        id: '3ZflifB', // Cable Pushdown
+        exercise: '3ZflifB',
+        sets: 2, low: 10, high: 15, rest: 60,
+        supersetWithNext: true,
+      ),
+      CoachSlot(
+        id: 'NbVPDMW', // Dumbbell Biceps Curl
+        exercise: 'NbVPDMW',
+        sets: 2, low: 10, high: 15, rest: 60,
+        step: LoadStep.dumbbells,
+        alternatives: ['G08RZcQ'],
+      ),
+      CoachSlot(
+        id: 'treadmill-incline-walk',
+        exercise: 'treadmill-incline-walk',
+        sets: 1, seconds: 15 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['elliptical'],
+        note: 'Steigung 8–12 %, Tempo 4,5–5,5 km/h.',
+      ),
+    ]),
+    CoachWorkout(id: 'coach-u1', name: 'Unterkörper 1', slots: [
+      CoachSlot(
+        id: 'NNoHCEA', // Smith Full Squat
+        exercise: 'NNoHCEA',
+        sets: 3, low: 6, high: 10, rest: 150,
+        step: LoadStep.heavyMachine,
+        alternatives: ['hack-squat-machine'],
+      ),
+      CoachSlot(
+        id: 'nUwVh7b', // Dumbbell Romanian Deadlift
+        exercise: 'nUwVh7b',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['wQ2c4XD'],
+      ),
+      CoachSlot(
+        id: '7zdxRTl', // Leg Press
+        exercise: '7zdxRTl',
+        sets: 3, low: 10, high: 15, rest: 120,
+        step: LoadStep.heavyMachine,
+        alternatives: ['yn8yg1r'],
+      ),
+      CoachSlot(
+        id: 'C5jncD2', // Lying Leg Curl
+        exercise: 'C5jncD2',
+        sets: 3, low: 10, high: 15, rest: 90,
+        alternatives: ['seated-leg-curl'],
+      ),
+      CoachSlot(
+        id: 'ykUOVze', // Lever Standing Calf Raise
+        exercise: 'ykUOVze',
+        sets: 3, low: 12, high: 15, rest: 60,
+        alternatives: ['IeDEXTe'],
+      ),
+      CoachSlot(
+        id: 'plank-hold',
+        exercise: 'plank-hold',
+        sets: 3, seconds: 45, rest: 60,
+        mode: SlotMode.time,
+        warmup: false,
+        alternatives: ['WW95auq'],
+        altRanges: {'WW95auq': (12, 15)},
+      ),
+      CoachSlot(
+        id: 'cycling',
+        exercise: 'cycling',
+        sets: 1, seconds: 12 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['rowing'],
+        note: 'Intervalle: 30 s schnell, 60 s locker.',
+      ),
+    ]),
+    CoachWorkout(id: 'coach-o2', name: 'Oberkörper 2', slots: [
+      CoachSlot(
+        id: 'ns0SIbU', // Dumbbell Incline Bench Press
+        exercise: 'ns0SIbU',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['incline-chest-press-machine'],
+      ),
+      CoachSlot(
+        id: 'close-grip-lat-pulldown',
+        exercise: 'close-grip-lat-pulldown',
+        sets: 3, low: 8, high: 12, rest: 120,
+        alternatives: ['RVwzP10'],
+      ),
+      CoachSlot(
+        id: 'WbNq5Xu', // Machine Chest Press
+        exercise: 'WbNq5Xu',
+        sets: 3, low: 10, high: 12, rest: 90,
+        alternatives: ['trqKQv2'],
+      ),
+      CoachSlot(
+        id: '7I6LNUG', // Machine Seated Row
+        exercise: '7I6LNUG',
+        sets: 3, low: 10, high: 12, rest: 90,
+        alternatives: ['aaXr7ld'],
+      ),
+      CoachSlot(
+        id: 'face-pull',
+        exercise: 'face-pull',
+        sets: 3, low: 12, high: 15, rest: 60,
+        alternatives: ['myfUsKf'],
+      ),
+      CoachSlot(
+        id: 'slDvUAU', // Dumbbell Hammer Curl
+        exercise: 'slDvUAU',
+        sets: 2, low: 10, high: 15, rest: 60,
+        step: LoadStep.dumbbells,
+        supersetWithNext: true,
+      ),
+      CoachSlot(
+        id: '2IxROQ1', // Cable Overhead Triceps Extension (rope)
+        exercise: '2IxROQ1',
+        sets: 2, low: 10, high: 15, rest: 60,
+        alternatives: ['PdmaD0N'],
+      ),
+      CoachSlot(
+        id: 'stair-climber',
+        exercise: 'stair-climber',
+        sets: 1, seconds: 10 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['rowing'],
+        note: 'Stairmaster 10–15 min.',
+      ),
+    ]),
+    CoachWorkout(id: 'coach-u2', name: 'Unterkörper 2', slots: [
+      CoachSlot(
+        id: 'hack-squat-machine',
+        exercise: 'hack-squat-machine',
+        sets: 3, low: 8, high: 12, rest: 150,
+        step: LoadStep.heavyMachine,
+        alternatives: ['7zdxRTl'],
+      ),
+      CoachSlot(
+        id: 'hip-thrust',
+        exercise: 'hip-thrust',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.heavyMachine,
+        alternatives: ['CqhoytW'],
+      ),
+      CoachSlot(
+        id: 'qx4fgX7', // Dumbbell (Bulgarian) Split Squat
+        exercise: 'qx4fgX7',
+        sets: 3, low: 8, high: 12, rest: 120,
+        step: LoadStep.dumbbells,
+        alternatives: ['smith-machine-bulgarian-split-squat'],
+        note: 'Wdh. pro Bein.',
+      ),
+      CoachSlot(
+        id: 'seated-leg-curl',
+        exercise: 'seated-leg-curl',
+        sets: 3, low: 10, high: 15, rest: 90,
+        alternatives: ['C5jncD2'],
+      ),
+      CoachSlot(
+        id: 'IeDEXTe', // Leg Press Calf Raise
+        exercise: 'IeDEXTe',
+        sets: 3, low: 12, high: 15, rest: 60,
+        alternatives: ['ykUOVze'],
+      ),
+      CoachSlot(
+        id: 'WW95auq', // Cable Kneeling Crunch
+        exercise: 'WW95auq',
+        sets: 3, low: 12, high: 15, rest: 60,
+        warmup: false,
+        alternatives: ['uWpxD4v'],
+      ),
+      CoachSlot(
+        id: 'elliptical',
+        exercise: 'elliptical',
+        sets: 1, seconds: 15 * 60, rest: 0,
+        mode: SlotMode.cardio,
+        warmup: false,
+        alternatives: ['cycling'],
+        note: 'Crosstrainer 15 min.',
+      ),
+    ]),
+  ],
+);
+
+/// Every plan the coach offers, first = the start plan.
+const List<CoachPlan> kCoachPlans = [kCoachPlanAB, kCoachPlanCD, kCoachPlanUL];
+
+CoachPlan coachPlanById(String id) => kCoachPlans.firstWhere((p) => p.id == id, orElse: () => kCoachPlanAB);
+
+/// Weeks on a plan before the coach suggests the next one (briefing: 8-12).
+const int kPlanSwitchWeeks = 9;
+
 
 /// Rep range for [exerciseId] anywhere in [plan], alternatives included.
 (int, int)? rangeOf(CoachPlan plan, String exerciseId) {

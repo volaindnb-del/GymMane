@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
+import '../state/fit_state.dart'; // COACH
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'glass.dart';
@@ -56,7 +57,8 @@ class SetKindOptions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final kind in SetKind.values) ...[
+        for (final kind in SetKind.values)
+          if (kind == current || kind.index < SetKind.restPause.index || !fit.coachHides(CoachHide.setTechniques)) ...[ // COACH
           if (kind != SetKind.values.first) const SizedBox(height: 8),
           GestureDetector(
             behavior: HitTestBehavior.opaque,

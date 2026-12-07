@@ -205,6 +205,7 @@ void main() {
       fit.resetAllData();
       fit.onboarded = true;
       fit.nutritionBeta = true;
+      fit.setCoachMode(false); // COACH: GymMane's full settings; coach_features_test checks focus mode
     });
 
     for (final lang in ['en', 'es']) {

@@ -46,6 +46,7 @@ List<HelpTopic> helpTopics() {
     HelpTopic('range', t.helpRangeQ, t.helpRangeA, go: fit.goRoutines),
     HelpTopic('dayOff', t.helpDayOffQ, t.helpDayOffA, go: fit.goHome),
     HelpTopic('lb', t.helpLbQ, t.helpLbA(t.exerciseUnitSwitch('lb'))),
+    if (!fit.coachHides(CoachHide.appImports)) // COACH: the import card is hidden in focus mode
     HelpTopic('import', t.helpImportQ, t.helpImportA(s('data'), t.importFromApp), section: 'data', row: t.importFromApp),
     HelpTopic('phone', t.helpPhoneQ, t.helpPhoneA(s('data'), t.importBackup), section: 'data', row: t.exportBackup),
     HelpTopic('slow', t.helpSlowQ, t.helpSlowA(s('general'), t.perfSetting, t.perfLite),

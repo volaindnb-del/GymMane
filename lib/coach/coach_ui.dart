@@ -17,8 +17,11 @@ import '../widgets/exercise_preview.dart';
 import '../widgets/glass.dart';
 import '../widgets/ruler_picker.dart';
 import '../widgets/ui_kit.dart';
+import 'coach_body.dart';
+import 'coach_food.dart';
 import 'coach_plan.dart';
 import 'coach_rules.dart';
+import 'coach_sheets.dart';
 import 'coach_texts.dart';
 import 'exercise_tips_de.dart';
 
@@ -83,7 +86,8 @@ class CoachSituationCard extends StatelessWidget {
   }
 }
 
-/// Below the "start" card: warm-up, exercise preview, weigh-in and food bars.
+/// Below the "start" card: coach hints, weigh-in, food, exercise preview,
+/// weight trend, weekly report and links.
 class CoachTodayPanel extends StatelessWidget {
   const CoachTodayPanel({super.key});
 
@@ -93,16 +97,164 @@ class CoachTodayPanel extends StatelessWidget {
     final next = fit.coachNextRoutine;
     final workout = next == null ? null : fit.coachPlan.workouts.where((w) => w.id == next.id).firstOrNull;
     final done = fit.coachSituation == Situation.doneToday;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (!fit.weighedToday) ...[
-        _weighIn(context, gc),
-        const SizedBox(height: 12),
-      ],
-      if (fit.nutritionBeta) ...[
-        _food(gc),
-        const SizedBox(height: 12),
-      ],
+    final cards = <Widget>[
+      if (fit.coachPlanHintDue) _planHint(context, gc),
+      if (fit.coachKcalSuggestion case final s?) _kcal(gc, s),
+      if (!fit.weighedToday) _weighIn(context, gc),
+      if (fit.nutritionBeta) _food(context, gc),
       if (workout != null) _preview(context, gc, workout, done),
+      if (fit.coachDailyWeights.length >= 2) _weight(context, gc),
+      _report(gc),
+      _links(context, gc),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (i, c) in cards.indexed) ...[if (i > 0) const SizedBox(height: 12), c],
+    ]);
+  }
+
+  Widget _planHint(BuildContext context, GymColors gc) => _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(PhosphorIconsFill.arrowsClockwise, size: 18, color: gc.ember),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(CoachText.planHint(fit.coachPlan.name, fit.coachPlanWeek - 1),
+                  style: AppTheme.f(13.5, weight: FontWeight.w600, color: gc.text, height: 1.4)),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: PrimaryButton(label: CoachText.planHintShow, height: 40, onTap: () => showCoachPlans(context))),
+            const SizedBox(width: 8),
+            GhostButton(label: CoachText.planHintLater, icon: PhosphorIconsRegular.clock, onTap: fit.dismissPlanHint),
+          ]),
+        ]),
+      );
+
+  Widget _kcal(GymColors gc, KcalSuggestion s) => _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(PhosphorIconsFill.lightbulb, size: 18, color: gc.brass),
+            const SizedBox(width: 10),
+            Text(CoachText.kcalTitle, style: AppTheme.f(14.5, weight: FontWeight.w700, color: gc.text)),
+          ]),
+          const SizedBox(height: 8),
+          Text(
+              s.move == KcalMove.lower
+                  ? CoachText.kcalLower(s.rate, s.from, s.to)
+                  : CoachText.kcalRaise(s.rate, s.from, s.to),
+              style: AppTheme.f(13, weight: FontWeight.w500, color: gc.textSecondary, height: 1.45)),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: PrimaryButton(
+                  label: CoachText.kcalAccept, height: 40, onTap: () => fit.answerKcalSuggestion(accept: true)),
+            ),
+            const SizedBox(width: 8),
+            GhostButton(label: CoachText.kcalDismiss, icon: PhosphorIconsRegular.x, onTap: () => fit.answerKcalSuggestion(accept: false)),
+          ]),
+        ]),
+      );
+
+  Widget _weight(BuildContext context, GymColors gc) {
+    final avg = fit.coachAverage7;
+    final rate = fit.coachWeeklyRate;
+    final now = DateTime.now();
+    return Pressable(
+      onTap: () => showCoachWeight(context),
+      child: _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: _label(gc, CoachText.weight)),
+            Icon(PhosphorIconsRegular.caretRight, size: 14, color: gc.textTertiary),
+          ]),
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(avg == null ? '–' : CoachText.kg(avg),
+                  style: AppTheme.f(22, weight: FontWeight.w800, color: gc.text, height: 1.1)),
+              Text(CoachText.average7, style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textTertiary)),
+            ]),
+            const SizedBox(width: 16),
+            Expanded(
+              child: SizedBox(
+                height: 44,
+                child: CoachWeightChart(
+                  daily: fit.coachDailyWeights,
+                  from: dayOf(now).subtract(const Duration(days: 28)),
+                  to: dayOf(now),
+                  compact: true,
+                ),
+              ),
+            ),
+          ]),
+          if (rate != null) ...[
+            const SizedBox(height: 8),
+            Text('${CoachText.signedKg(rate)} ${CoachText.perWeek} · ${rateLabel(rate)}',
+                style: AppTheme.f(12.5, weight: FontWeight.w700, color: rateColor(gc, rate))),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  Widget _report(GymColors gc) {
+    final r = fit.coachReportNow;
+    final thisWeek = r.start == fit.weekStartOf(DateTime.now());
+    final bits = [
+      CoachText.workouts(r.workouts, r.goal),
+      if (r.weight case final w?) CoachText.signedKg(w),
+    ];
+    return _Card(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _label(gc, thisWeek ? CoachText.weekThis : CoachText.weekLast),
+        const SizedBox(height: 8),
+        Text(bits.join(' · '), style: AppTheme.f(15, weight: FontWeight.w800, color: gc.text)),
+        const SizedBox(height: 8),
+        if (r.gains.isEmpty)
+          Text(CoachText.noGains, style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textSecondary, height: 1.4))
+        else
+          for (final g in r.gains.take(4))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Icon(PhosphorIconsBold.arrowUp, size: 13, color: gc.ember),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(g.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.f(13, weight: FontWeight.w700, color: gc.text)),
+                ),
+                Text('+${fit.weightLabel(g.to - g.from)}',
+                    style: AppTheme.f(12.5, weight: FontWeight.w700, color: gc.ember)),
+              ]),
+            ),
+      ]),
+    );
+  }
+
+  Widget _links(BuildContext context, GymColors gc) {
+    Widget link(IconData icon, String label, VoidCallback onTap) => Expanded(
+          child: Pressable(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(color: gc.bgRaised, borderRadius: BorderRadius.circular(16)),
+              child: Column(children: [
+                Icon(icon, size: 18, color: gc.textSecondary),
+                const SizedBox(height: 4),
+                Text(label, style: AppTheme.f(11.5, weight: FontWeight.w700, color: gc.textSecondary)),
+              ]),
+            ),
+          ),
+        );
+    return Row(children: [
+      link(PhosphorIconsRegular.cookingPot, CoachText.recipes, () => showCoachRecipes(context)),
+      const SizedBox(width: 8),
+      link(PhosphorIconsRegular.question, CoachText.howTo, () => showCoachHowTo(context)),
+      const SizedBox(width: 8),
+      link(PhosphorIconsRegular.slidersHorizontal, CoachText.settingsTitle, () => showCoachSettings(context)),
     ]);
   }
 
@@ -179,16 +331,66 @@ class CoachTodayPanel extends StatelessWidget {
     );
   }
 
-  Widget _food(GymColors gc) {
+  Widget _food(BuildContext context, GymColors gc) {
     final f = fit.coachFoodToday;
-    return Pressable(
-      onTap: fit.goNutrition,
-      child: _Card(
-        child: Column(children: [
-          _bar(gc, CoachText.kcal, f.kcal, f.kcalGoal, 'kcal', gc.ember),
-          const SizedBox(height: 12),
-          _bar(gc, CoachText.protein, f.protein, f.proteinGoal, 'g', gc.accent),
+    final favs = fit.coachFavorites;
+    return _Card(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Pressable(
+          onTap: fit.goNutrition,
+          child: Column(children: [
+            _bar(gc, CoachText.kcal, f.kcal, f.kcalGoal, 'kcal', gc.ember),
+            const SizedBox(height: 12),
+            _bar(gc, CoachText.protein, f.protein, f.proteinGoal, 'g', gc.accent),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: _label(gc, CoachText.favorites)),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => showCoachRecipes(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text('${CoachText.allRecipes} ›',
+                  style: AppTheme.f(12, weight: FontWeight.w700, color: gc.accent)),
+            ),
+          ),
         ]),
+        const SizedBox(height: 8),
+        if (favs.isEmpty)
+          Text(CoachText.favoritesEmpty,
+              style: AppTheme.f(12, weight: FontWeight.w500, color: gc.textSecondary, height: 1.4))
+        else
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final r in favs) _favChip(context, gc, r),
+          ]),
+      ]),
+    );
+  }
+
+  Widget _favChip(BuildContext context, GymColors gc, CoachRecipe r) {
+    final protein = fit.coachRecipeMacros(r).protein.round();
+    return Semantics(
+      button: true,
+      label: '${r.name} eintragen',
+      child: Pressable(
+        scale: 0.96,
+        onTap: () => logRecipeWithUndo(context, r),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: gc.bgRaised2, borderRadius: BorderRadius.circular(100)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(PhosphorIconsBold.plus, size: 12, color: gc.sage),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(protein > 0 ? '${r.name} · $protein g' : r.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.f(12.5, weight: FontWeight.w600, color: gc.text)),
+            ),
+          ]),
+        ),
       ),
     );
   }
@@ -208,11 +410,49 @@ class CoachTodayPanel extends StatelessWidget {
           height: 8,
           child: Stack(children: [
             Positioned.fill(child: ColoredBox(color: gc.bgRaised2)),
-            FractionallySizedBox(widthFactor: frac, child: ColoredBox(color: color)),
+            Positioned.fill(
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: frac,
+                child: ColoredBox(color: color),
+              ),
+            ),
           ]),
         ),
       ),
     ]);
+  }
+}
+
+/// Profile screen: plan and week, opens the coach settings.
+class CoachProfileCard extends StatelessWidget {
+  const CoachProfileCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final gc = context.gc;
+    final active = fit.coachActive;
+    return Pressable(
+      onTap: () => showCoachSettings(context),
+      child: _Card(
+        child: Row(children: [
+          Icon(PhosphorIconsFill.compass, size: 22, color: active ? gc.ember : gc.textTertiary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(CoachText.settingsTitle, style: AppTheme.f(15, weight: FontWeight.w800, color: gc.text)),
+              const SizedBox(height: 2),
+              Text(
+                  active
+                      ? '${fit.coachPlan.name} · ${CoachText.planWeek(fit.coachPlanWeek)}'
+                      : '${CoachText.coachMode}: aus',
+                  style: AppTheme.f(12.5, weight: FontWeight.w600, color: gc.textSecondary)),
+            ]),
+          ),
+          Icon(PhosphorIconsRegular.caretRight, size: 16, color: gc.textTertiary),
+        ]),
+      ),
+    );
   }
 }
 
